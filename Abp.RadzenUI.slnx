@@ -25,6 +25,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Abp.RadzenUI.Domain.Shared.Tests/Abp.RadzenUI.Domain.Shared.Tests.csproj" />
     <Project Path="tests/Abp.RadzenUI.LinkAccounts.Tests/Abp.RadzenUI.LinkAccounts.Tests.csproj" />
+    <Project Path="tests/Abp.RadzenUI.HttpApi.Tests/Abp.RadzenUI.HttpApi.Tests.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Abp.Blazor.Server.RadzenUI/Abp.Blazor.Server.RadzenUI.csproj" />
@@ -34,5 +35,6 @@
     <Project Path="src/Abp.RadzenUI.Domain/Abp.RadzenUI.Domain.csproj" />
     <Project Path="src/Abp.RadzenUI.EntityFrameworkCore/Abp.RadzenUI.EntityFrameworkCore.csproj" />
     <Project Path="src/Abp.RadzenUI.LinkAccounts/Abp.RadzenUI.LinkAccounts.csproj" />
+    <Project Path="src/Abp.RadzenUI.HttpApi/Abp.RadzenUI.HttpApi.csproj" />
   </Folder>
 </Solution>
