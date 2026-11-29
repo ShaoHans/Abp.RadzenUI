@@ -2,6 +2,7 @@ using System.Reflection;
 using Abp.RadzenUI.Application.Contracts.Messages;
 using Abp.RadzenUI.HttpApi.Messages;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Moq;
 using Volo.Abp.Application.Dtos;
@@ -43,6 +44,32 @@ public class MessageControllerTests
     {
         // MVC 会把没有 Http* 特性的公共方法当成匹配任意谓词的 action
         Assert.All(PublicActions(), m => Assert.NotEmpty(m.GetCustomAttributes<HttpMethodAttribute>()));
+    }
+
+    [Fact]
+    public void Routes_Should_Match_The_Mini_Program_Contract()
+    {
+        // 小程序按这些谓词 + 路由调用，写错一个字符其余测试都发现不了
+        Assert.Equal("api/abp-radzen/messages", typeof(MessageController).GetCustomAttribute<RouteAttribute>()!.Template);
+
+        (string Action, string Verb, string Template)[] expected =
+        [
+            ("GetListAsync", "GET", ""),
+            ("GetAsync", "GET", "{id:guid}"),
+            ("GetUnreadCountAsync", "GET", "unread-count"),
+            ("MarkAsReadAsync", "POST", "{id:guid}/read"),
+            ("BatchMarkAsReadAsync", "POST", "read"),
+            ("MarkAllAsReadAsync", "POST", "read-all"),
+            ("GetTypesAsync", "GET", "types"),
+        ];
+
+        Assert.Equal(expected.Length, PublicActions().Length);
+        foreach (var (action, verb, template) in expected)
+        {
+            var attribute = Assert.Single(PublicActions().Single(m => m.Name == action).GetCustomAttributes<HttpMethodAttribute>());
+            Assert.Equal([verb], attribute.HttpMethods);
+            Assert.Equal(template, attribute.Template ?? "");
+        }
     }
 
     [Fact]
