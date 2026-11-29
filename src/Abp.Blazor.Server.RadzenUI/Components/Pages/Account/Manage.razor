@@ -32,116 +32,123 @@
     <Tabs>
         <RadzenTabsItem Text="@L["ProfileTab:Password"]">
             <RadzenTemplateForm TItem="ChangePasswordModel" Data=@ChangePasswordModel Submit="ChangePasswordAsync">
-                <RadzenStack Gap="2rem">
-                    <RadzenRow AlignItems="AlignItems.Center" RowGap="0.25rem">
-                        <RadzenColumn Size="12" SizeMD="2" class="rz-text-align-start rz-text-align-md-end">
-                            <RequiredMark />
-                            <RadzenLabel Text="@L["DisplayName:CurrentPassword"]" Component="@nameof(ChangePasswordModel.CurrentPassword)" />
-                        </RadzenColumn>
-                        <RadzenColumn Size="12" SizeMD="8">
-                            <RadzenPassword Name="@nameof(ChangePasswordModel.CurrentPassword)" @bind-Value=@ChangePasswordModel.CurrentPassword MaxLength="IdentityUserConsts.MaxPasswordLength" />
-                            <RadzenRequiredValidator Component="@nameof(ChangePasswordModel.CurrentPassword)" Text="@L.Required("DisplayName:CurrentPassword")" Style="position: absolute" />
-                        </RadzenColumn>
-                    </RadzenRow>
-                    <RadzenRow AlignItems="AlignItems.Center" RowGap="0.25rem">
-                        <RadzenColumn Size="12" SizeMD="2" class="rz-text-align-start rz-text-align-md-end">
+                <RadzenStack Gap="1rem" class="rz-p-1" Style="max-width: 480px;">
+                    @* Users who signed up through an external login have no password yet:
+                       ABP then sets one without asking for the current password. *@
+                    @if (!ChangePasswordModel.HideOldPasswordInput)
+                    {
+                        <RadzenStack Gap="0.25rem">
+                            <div>
+                                <RequiredMark />
+                                <RadzenLabel Text="@L["DisplayName:CurrentPassword"]" Component="@nameof(ChangePasswordModel.CurrentPassword)" />
+                            </div>
+                            <RadzenPassword Name="@nameof(ChangePasswordModel.CurrentPassword)" @bind-Value=@ChangePasswordModel.CurrentPassword
+                                            MaxLength="IdentityUserConsts.MaxPasswordLength" autocomplete="current-password" Style="width: 100%;" />
+                            <RadzenRequiredValidator Component="@nameof(ChangePasswordModel.CurrentPassword)" Text="@L.Required("DisplayName:CurrentPassword")" />
+                        </RadzenStack>
+                    }
+                    <RadzenStack Gap="0.25rem">
+                        <div>
                             <RequiredMark />
                             <RadzenLabel Text="@L["DisplayName:NewPassword"]" Component="@nameof(ChangePasswordModel.NewPassword)" />
-                        </RadzenColumn>
-                        <RadzenColumn Size="12" SizeMD="8">
-                            <RadzenPassword Name="@nameof(ChangePasswordModel.NewPassword)" @bind-Value=@ChangePasswordModel.NewPassword MaxLength="IdentityUserConsts.MaxPasswordLength" />
-                            <RadzenRequiredValidator Component="@nameof(ChangePasswordModel.NewPassword)" Text="@L.Required("DisplayName:NewPassword")" Style="position: absolute" />
-                        </RadzenColumn>
-                    </RadzenRow>
-                    <RadzenRow AlignItems="AlignItems.Center" RowGap="0.25rem">
-                        <RadzenColumn Size="12" SizeMD="2" class="rz-text-align-start rz-text-align-md-end">
+                        </div>
+                        <RadzenPassword Name="@nameof(ChangePasswordModel.NewPassword)" @bind-Value=@ChangePasswordModel.NewPassword
+                                        MaxLength="IdentityUserConsts.MaxPasswordLength" autocomplete="new-password" Style="width: 100%;" />
+                        <RadzenRequiredValidator Component="@nameof(ChangePasswordModel.NewPassword)" Text="@L.Required("DisplayName:NewPassword")" />
+                    </RadzenStack>
+                    <RadzenStack Gap="0.25rem">
+                        <div>
                             <RequiredMark />
                             <RadzenLabel Text="@L["DisplayName:NewPasswordConfirm"]" Component="@nameof(ChangePasswordModel.NewPasswordConfirm)" />
-                        </RadzenColumn>
-                        <RadzenColumn Size="12" SizeMD="8">
-                            <RadzenPassword Name="@nameof(ChangePasswordModel.NewPasswordConfirm)" @bind-Value=@ChangePasswordModel.NewPasswordConfirm MaxLength="IdentityUserConsts.MaxPasswordLength" />
-                            <RadzenRequiredValidator Component="@nameof(ChangePasswordModel.NewPasswordConfirm)" Text="@L.Required("DisplayName:NewPasswordConfirm")" Style="position: absolute" />
-                        </RadzenColumn>
-                    </RadzenRow>
-                    <RadzenRow AlignItems="AlignItems.Center" RowGap="0.25rem">
-                        <RadzenColumn Size="12" SizeMD="2" class="rz-text-align-start rz-text-align-md-end">
-                            <RadzenButton ButtonType="ButtonType.Submit" Icon="save" Text="@L["Save"]"></RadzenButton>
-                        </RadzenColumn>
-                    </RadzenRow>
+                        </div>
+                        <RadzenPassword Name="@nameof(ChangePasswordModel.NewPasswordConfirm)" @bind-Value=@ChangePasswordModel.NewPasswordConfirm
+                                        MaxLength="IdentityUserConsts.MaxPasswordLength" autocomplete="new-password" Style="width: 100%;" />
+                        <RadzenRequiredValidator Component="@nameof(ChangePasswordModel.NewPasswordConfirm)" Text="@L.Required("DisplayName:NewPasswordConfirm")" />
+                        <RadzenCompareValidator Component="@nameof(ChangePasswordModel.NewPasswordConfirm)" Value="@ChangePasswordModel.NewPassword"
+                                                Operator="CompareOperator.Equal" Text="@L["NewPasswordConfirmFailed"]" />
+                    </RadzenStack>
+                    <div class="rz-mt-2">
+                        <RadzenButton ButtonType="ButtonType.Submit" Icon="save" Text="@L["Save"]" IsBusy="@_passwordSaving" />
+                    </div>
                 </RadzenStack>
             </RadzenTemplateForm>
         </RadzenTabsItem>
 
         <RadzenTabsItem Text="@L["ProfileTab:PersonalInfo"]">
             <RadzenTemplateForm TItem="PersonalInfoModel" Data=@PersonalInfoModel Submit="UpdatePersonalInfoAsync">
-                <RadzenStack Gap="2rem">
-                    <RadzenRow AlignItems="AlignItems.Center" RowGap="0.25rem">
-                        <RadzenColumn Size="12" SizeMD="2" class="rz-text-align-start rz-text-align-md-end">
-                            <RequiredMark />
-                            <RadzenLabel Text="@L["DisplayName:UserName"]" Component="@nameof(PersonalInfoModel.UserName)" />
+                <RadzenStack Gap="1rem" class="rz-p-1" Style="max-width: 720px;">
+                    <RadzenRow Gap="1rem" RowGap="1rem">
+                        <RadzenColumn Size="12" SizeMD="6">
+                            <RadzenStack Gap="0.25rem">
+                                <div>
+                                    <RequiredMark />
+                                    <RadzenLabel Text="@L["DisplayName:UserName"]" Component="@nameof(PersonalInfoModel.UserName)" />
+                                </div>
+                                <RadzenTextBox Name="@nameof(PersonalInfoModel.UserName)" @bind-Value="@PersonalInfoModel.UserName"
+                                               MaxLength="IdentityUserConsts.MaxUserNameLength" Style="width: 100%;" />
+                                <RadzenRequiredValidator Component="@nameof(PersonalInfoModel.UserName)" Text="@L.Required("DisplayName:UserName")" />
+                            </RadzenStack>
                         </RadzenColumn>
-                        <RadzenColumn Size="12" SizeMD="8">
-                            <RadzenTextBox Name="@nameof(PersonalInfoModel.UserName)" @bind-Value="@PersonalInfoModel.UserName" MaxLength="IdentityUserConsts.MaxUserNameLength" />
-                            <RadzenRequiredValidator Component="@nameof(PersonalInfoModel.UserName)" Text="@L.Required("DisplayName:UserName")" Style="position: absolute" />
+                        <RadzenColumn Size="12" SizeMD="6">
+                            <RadzenStack Gap="0.25rem">
+                                <div>
+                                    <RequiredMark />
+                                    <RadzenLabel Text="@L["DisplayName:Email"]" Component="@nameof(PersonalInfoModel.Email)" />
+                                </div>
+                                <RadzenTextBox Name="@nameof(PersonalInfoModel.Email)" @bind-Value="@PersonalInfoModel.Email"
+                                               MaxLength="IdentityUserConsts.MaxEmailLength" Style="width: 100%;" />
+                                <RadzenRequiredValidator Component="@nameof(PersonalInfoModel.Email)" Text="@L.Required("DisplayName:Email")" />
+                                <RadzenEmailValidator Component="@nameof(PersonalInfoModel.Email)" Text="@L["Volo.Abp.Identity:InvalidEmail", PersonalInfoModel.Email ?? string.Empty]" />
+                            </RadzenStack>
                         </RadzenColumn>
+                        <RadzenColumn Size="12" SizeMD="6">
+                            <RadzenStack Gap="0.25rem">
+                                <div>
+                                    <RadzenLabel Text="@L["DisplayName:Name"]" Component="@nameof(PersonalInfoModel.Name)" />
+                                </div>
+                                <RadzenTextBox Name="@nameof(PersonalInfoModel.Name)" @bind-Value="@PersonalInfoModel.Name"
+                                               MaxLength="IdentityUserConsts.MaxNameLength" Style="width: 100%;" />
+                            </RadzenStack>
+                        </RadzenColumn>
+                        <RadzenColumn Size="12" SizeMD="6">
+                            <RadzenStack Gap="0.25rem">
+                                <div>
+                                    <RadzenLabel Text="@L["DisplayName:Surname"]" Component="@nameof(PersonalInfoModel.Surname)" />
+                                </div>
+                                <RadzenTextBox Name="@nameof(PersonalInfoModel.Surname)" @bind-Value="@PersonalInfoModel.Surname"
+                                               MaxLength="IdentityUserConsts.MaxSurnameLength" Style="width: 100%;" />
+                            </RadzenStack>
+                        </RadzenColumn>
+                        <RadzenColumn Size="12" SizeMD="6">
+                            <RadzenStack Gap="0.25rem">
+                                <div>
+                                    <RadzenLabel Text="@L["DisplayName:PhoneNumber"]" Component="@nameof(PersonalInfoModel.PhoneNumber)" />
+                                </div>
+                                <RadzenTextBox Name="@nameof(PersonalInfoModel.PhoneNumber)" @bind-Value="@PersonalInfoModel.PhoneNumber"
+                                               MaxLength="IdentityUserConsts.MaxPhoneNumberLength" Style="width: 100%;" />
+                            </RadzenStack>
+                        </RadzenColumn>
+                        <ExtensionProperties TEntityType="PersonalInfoModel"
+                                             TResourceType="IdentityResource"
+                                             DefinitionType="typeof(UpdateProfileDto)"
+                                             Entity="@PersonalInfoModel"
+                                             LH="@LH"
+                                             LabelOnTop="true"
+                                             FieldSizeMD="6"
+                                             InputStyle="width: 100%;"
+                                             ExcludedPropertyNames="@(new[] { AvatarConsts.ExtraPropertyName })"
+                                             HiddenWhen="@(p => p.GetProfileMode(ProfileOptions.Value) == ProfileExtensionPropertyMode.Hidden)"
+                                             ReadOnlyWhen="@(p => p.GetProfileMode(ProfileOptions.Value) == ProfileExtensionPropertyMode.ReadOnly)" />
                     </RadzenRow>
-                    <RadzenRow AlignItems="AlignItems.Center" RowGap="0.25rem">
-                        <RadzenColumn Size="12" SizeMD="2" class="rz-text-align-start rz-text-align-md-end">
-                            <RadzenLabel Text="@L["DisplayName:Name"]" Component="@nameof(PersonalInfoModel.Name)" />
-                        </RadzenColumn>
-                        <RadzenColumn Size="12" SizeMD="8">
-                            <RadzenTextBox Name="@nameof(PersonalInfoModel.Name)" @bind-Value="@PersonalInfoModel.Name" MaxLength="IdentityUserConsts.MaxNameLength" />
-                        </RadzenColumn>
-                    </RadzenRow>
-                    <RadzenRow AlignItems="AlignItems.Center" RowGap="0.25rem">
-                        <RadzenColumn Size="12" SizeMD="2" class="rz-text-align-start rz-text-align-md-end">
-                            <RadzenLabel Text="@L["DisplayName:Surname"]" Component="@nameof(PersonalInfoModel.Surname)" />
-                        </RadzenColumn>
-                        <RadzenColumn Size="12" SizeMD="8">
-                            <RadzenTextBox Name="@nameof(PersonalInfoModel.Surname)" @bind-Value="@PersonalInfoModel.Surname" MaxLength="IdentityUserConsts.MaxSurnameLength" />
-                        </RadzenColumn>
-                    </RadzenRow>
-                    <RadzenRow AlignItems="AlignItems.Center" RowGap="0.25rem">
-                        <RadzenColumn Size="12" SizeMD="2" class="rz-text-align-start rz-text-align-md-end">
-                            <RequiredMark />
-                            <RadzenLabel Text="@L["DisplayName:Email"]" Component="@nameof(PersonalInfoModel.Email)" />
-                        </RadzenColumn>
-                        <RadzenColumn Size="12" SizeMD="8">
-                            <RadzenTextBox Name="@nameof(PersonalInfoModel.Email)" @bind-Value="@PersonalInfoModel.Email" MaxLength="IdentityUserConsts.MaxEmailLength" />
-                            <RadzenRequiredValidator Component="@nameof(PersonalInfoModel.Email)" Text="@L.Required("DisplayName:Email")" Style="position: absolute" />
-                            <RadzenEmailValidator Component="Email" Text="@L["Volo.Abp.Identity:InvalidEmail", PersonalInfoModel.Email ?? string.Empty]" Style="position: absolute" />
-                        </RadzenColumn>
-                    </RadzenRow>
-                    <RadzenRow AlignItems="AlignItems.Center" RowGap="0.25rem">
-                        <RadzenColumn Size="12" SizeMD="2" class="rz-text-align-start rz-text-align-md-end">
-                            <RadzenLabel Text="@L["DisplayName:PhoneNumber"]" Component="@nameof(PersonalInfoModel.PhoneNumber)" />
-                        </RadzenColumn>
-                        <RadzenColumn Size="12" SizeMD="8">
-                            <RadzenTextBox Name="@nameof(PersonalInfoModel.PhoneNumber)" @bind-Value="@PersonalInfoModel.PhoneNumber" MaxLength="IdentityUserConsts.MaxPhoneNumberLength" />
-                        </RadzenColumn>
-                    </RadzenRow>
-                    <ExtensionProperties TEntityType="PersonalInfoModel"
-                                         TResourceType="IdentityResource"
-                                         DefinitionType="typeof(UpdateProfileDto)"
-                                         Entity="@PersonalInfoModel"
-                                         LH="@LH"
-                                         LabelSizeMD="2"
-                                         InputSizeMD="8"
-                                         InputStyle=""
-                                         ExcludedPropertyNames="@(new[] { AvatarConsts.ExtraPropertyName })"
-                                         HiddenWhen="@(p => p.GetProfileMode(ProfileOptions.Value) == ProfileExtensionPropertyMode.Hidden)"
-                                         ReadOnlyWhen="@(p => p.GetProfileMode(ProfileOptions.Value) == ProfileExtensionPropertyMode.ReadOnly)" />
-                    <RadzenRow AlignItems="AlignItems.Center" RowGap="0.25rem">
-                        <RadzenColumn Size="12" SizeMD="2" class="rz-text-align-start rz-text-align-md-end">
-                            <RadzenButton ButtonType="ButtonType.Submit" Icon="save" Text="@L["Save"]"></RadzenButton>
-                        </RadzenColumn>
-                    </RadzenRow>
+                    <div class="rz-mt-2">
+                        <RadzenButton ButtonType="ButtonType.Submit" Icon="save" Text="@L["Save"]" IsBusy="@_personalInfoSaving" />
+                    </div>
                 </RadzenStack>
             </RadzenTemplateForm>
         </RadzenTabsItem>
 
         <RadzenTabsItem Text="@TL["ProfileTab:Avatar"]">
-            <RadzenStack Gap="1rem" Style="max-width: 420px;">
+            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="2rem" Wrap="FlexWrap.Wrap" class="rz-p-1">
                 <div class="avatar-preview-wrap">
                     @if (!string.IsNullOrWhiteSpace(_avatarUrl))
                     {
@@ -155,21 +162,26 @@
                     }
                 </div>
 
-                <RadzenText TextStyle="TextStyle.Caption" class="rz-mb-0"
-                            Style="color: var(--rz-text-tertiary-color);">
-                    @TL["AvatarFileRule"]
-                </RadzenText>
-
-                <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem">
-                    <RadzenButton Text="@TL["AvatarUploadPhoto"]" Icon="upload"
-                                  ButtonStyle="ButtonStyle.Primary" Click="@OpenCropDialogAsync"
-                                  Disabled="@_avatarBusy" />
-                    @if (!string.IsNullOrWhiteSpace(_avatarUrl))
-                    {
-                        <RadzenButton Text="@TL["AvatarRemove"]" Icon="delete"
-                                      ButtonStyle="ButtonStyle.Danger" Variant="Variant.Outlined"
-                                      IsBusy="@_avatarBusy" Click="@DeleteAvatarAsync" />
-                    }
+                <RadzenStack Gap="0.75rem" Style="max-width: 360px;">
+                    <RadzenStack Gap="0.125rem">
+                        <RadzenText TextStyle="TextStyle.H6" TagName="TagName.Div" class="rz-m-0">@PersonalInfoModel.UserName</RadzenText>
+                        @if (!string.IsNullOrWhiteSpace(PersonalInfoModel.Email))
+                        {
+                            <RadzenText TextStyle="TextStyle.Body2" class="rz-m-0 rz-text-secondary-color">@PersonalInfoModel.Email</RadzenText>
+                        }
+                    </RadzenStack>
+                    <RadzenText TextStyle="TextStyle.Caption" class="rz-m-0 rz-text-tertiary-color">@TL["AvatarFileRule"]</RadzenText>
+                    <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem" Wrap="FlexWrap.Wrap">
+                        <RadzenButton Text="@TL["AvatarUploadPhoto"]" Icon="upload"
+                                      ButtonStyle="ButtonStyle.Primary" Click="@OpenCropDialogAsync"
+                                      Disabled="@_avatarBusy" />
+                        @if (!string.IsNullOrWhiteSpace(_avatarUrl))
+                        {
+                            <RadzenButton Text="@TL["AvatarRemove"]" Icon="delete"
+                                          ButtonStyle="ButtonStyle.Danger" Variant="Variant.Outlined"
+                                          IsBusy="@_avatarBusy" Click="@DeleteAvatarAsync" />
+                        }
+                    </RadzenStack>
                 </RadzenStack>
             </RadzenStack>
         </RadzenTabsItem>
@@ -192,6 +204,8 @@
     PersonalInfoModel PersonalInfoModel = new();
     string? _avatarUrl;
     bool _avatarBusy;
+    bool _passwordSaving;
+    bool _personalInfoSaving;
 
     public Manage()
     {
@@ -324,7 +338,8 @@
 
     async Task ChangePasswordAsync()
     {
-        if (string.IsNullOrWhiteSpace(ChangePasswordModel.CurrentPassword))
+        var hasPassword = !ChangePasswordModel.HideOldPasswordInput;
+        if (hasPassword && string.IsNullOrWhiteSpace(ChangePasswordModel.CurrentPassword))
         {
             return;
         }
@@ -335,7 +350,7 @@
             return;
         }
 
-        if (ChangePasswordModel.CurrentPassword == ChangePasswordModel.NewPassword)
+        if (hasPassword && ChangePasswordModel.CurrentPassword == ChangePasswordModel.NewPassword)
         {
             await Notify.Error(L["NewPasswordSameAsOld"]);
             return;
@@ -343,9 +358,10 @@
 
         try
         {
+            _passwordSaving = true;
             await ProfileAppService.ChangePasswordAsync(new ChangePasswordInput
                 {
-                    CurrentPassword = ChangePasswordModel.CurrentPassword,
+                    CurrentPassword = hasPassword ? ChangePasswordModel.CurrentPassword : null,
                     NewPassword = ChangePasswordModel.NewPassword
                 });
 
@@ -357,12 +373,17 @@
         {
             await HandleErrorAsync(ex);
         }
+        finally
+        {
+            _passwordSaving = false;
+        }
     }
 
     async Task UpdatePersonalInfoAsync()
     {
         try
         {
+            _personalInfoSaving = true;
             await ProfileAppService.UpdateAsync(
             ObjectMapper.Map<PersonalInfoModel, UpdateProfileDto>(PersonalInfoModel)
             );
@@ -373,6 +394,10 @@
         catch (Exception ex)
         {
             await HandleErrorAsync(ex);
+        }
+        finally
+        {
+            _personalInfoSaving = false;
         }
     }
 
