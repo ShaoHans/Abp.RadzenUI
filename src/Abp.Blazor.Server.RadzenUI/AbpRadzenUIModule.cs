@@ -6,6 +6,7 @@ using Abp.RadzenUI.EntityFrameworkCore;
 using Abp.RadzenUI.LinkAccounts;
 using Abp.RadzenUI.Localization;
 using Abp.RadzenUI.Menus;
+using Abp.RadzenUI.ObjectExtending;
 using Abp.RadzenUI.Infrastructure.Navigation;
 using Abp.RadzenUI.Infrastructure.Search;
 using Abp.RadzenUI.Infrastructure.Services;
@@ -174,6 +175,10 @@ public class AbpRadzenUIModule : AbpModule
         {
             options.AddContributor<MenuCommandPaletteContributor>();
         });
+
+        // 账户页扩展 tab 配错时启动即失败
+        context.Services.AddSingleton<IValidateOptions<AbpRadzenUIProfileOptions>, AbpRadzenUIProfileOptionsValidator>();
+        context.Services.AddOptions<AbpRadzenUIProfileOptions>().ValidateOnStart();
 
         context.Services.AddSingleton(typeof(AbpBlazorMessageLocalizerHelper<>));
         context.Services.AddScoped<GridPageSizePreferenceService>();

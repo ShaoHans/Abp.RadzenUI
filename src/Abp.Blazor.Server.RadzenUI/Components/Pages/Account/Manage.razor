@@ -200,7 +200,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        string[] names = ["ChangePassword", "PersonalInfo", "Avatar", .. ProfileOptions.Value.Tabs.Select(x => x.Name)];
+        string[] names = [.. AbpRadzenUIProfileOptionsValidator.BuiltInTabNames, .. ProfileOptions.Value.Tabs.Select(x => x.Name)];
         _tabs = names.Select((name, index) => (name, index)).ToDictionary(x => x.index, x => x.name);
 
         var uri = NavigationManager.ToAbsoluteUri(NavigationManager.Uri);
