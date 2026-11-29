@@ -14,4 +14,9 @@ public class AbpRadzenUIProfileOptions
     /// </summary>
     public ProfileExtensionPropertyMode DefaultExtensionPropertyMode { get; set; } =
         ProfileExtensionPropertyMode.ReadOnly;
+
+    /// <summary>
+    /// Extra tabs appended after the built-in ones on the account page, rendered in list order.
+    /// </summary>
+    public List<AbpRadzenUIProfileTab> Tabs { get; } = [];
 }

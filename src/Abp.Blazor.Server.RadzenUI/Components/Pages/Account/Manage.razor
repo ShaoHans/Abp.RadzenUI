@@ -11,6 +11,7 @@
 @using Volo.Abp.Data
 @using Volo.Abp.Identity
 @using Volo.Abp.Identity.Localization
+@using Volo.Abp.Localization
 @using Volo.Abp.ObjectExtending
 @inject IProfileAppService ProfileAppService
 @inject IOptions<AbpRadzenUIProfileOptions> ProfileOptions
@@ -172,18 +173,20 @@
                 </RadzenStack>
             </RadzenStack>
         </RadzenTabsItem>
+
+        @foreach (var tab in ProfileOptions.Value.Tabs)
+        {
+            <RadzenTabsItem Text="@tab.DisplayName.Localize(StringLocalizerFactory)">
+                <DynamicComponent Type="@tab.ComponentType" />
+            </RadzenTabsItem>
+        }
     </Tabs>
 </RadzenTabs>
 
 @code {
     int _selectedIndex = 0;
     bool isCompact;
-    Dictionary<int, string> _tabs = new Dictionary<int, string>
-    {
-        { 0,"ChangePassword"},
-        { 1,"PersonalInfo"},
-        { 2,"Avatar"},
-    };
+    Dictionary<int, string> _tabs = [];
 
     ChangePasswordModel ChangePasswordModel = new();
     PersonalInfoModel PersonalInfoModel = new();
@@ -197,6 +200,9 @@
 
     protected override async Task OnInitializedAsync()
     {
+        string[] names = ["ChangePassword", "PersonalInfo", "Avatar", .. ProfileOptions.Value.Tabs.Select(x => x.Name)];
+        _tabs = names.Select((name, index) => (name, index)).ToDictionary(x => x.index, x => x.name);
+
         var uri = NavigationManager.ToAbsoluteUri(NavigationManager.Uri);
         var fragment = uri.Fragment.TrimStart('#');
 
