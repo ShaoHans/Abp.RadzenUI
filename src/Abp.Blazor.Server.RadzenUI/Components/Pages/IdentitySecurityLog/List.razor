@@ -24,7 +24,6 @@
         </RadzenStack>
     </HeaderTemplate>
     <Columns>
-        <RadzenDataGridColumn Property="@nameof(IdentitySecurityLogDto.ApplicationName)" Title="@L["DisplayName:SecurityLog.ApplicationName"]" Sortable="false" MinWidth="180px" />
         <RadzenDataGridColumn Property="@nameof(IdentitySecurityLogDto.UserName)" Title="@L["DisplayName:SecurityLog.UserName"]" Width="140px">
             <Template>
                 <TextOrDash Text="@context.UserName" />
@@ -51,5 +50,6 @@
                 @context.CreationTime.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")
             </Template>
         </RadzenDataGridColumn>
+        <RadzenDataGridColumn Property="@nameof(IdentitySecurityLogDto.ApplicationName)" Title="@L["DisplayName:SecurityLog.ApplicationName"]" Sortable="false" MinWidth="180px" />
     </Columns>
 </LocalizedDataGrid>
