@@ -304,6 +304,8 @@ await ExportManager.ExportToExcelAsync(new ExcelExportOptions<ItemDto>
 
 标题栏和消息侧栏会读取未读数量。维护时注意 `tasks/lessons.md` 中关于菜单 badge 和消息状态刷新的经验记录。
 
+- HTTP 接口：`AbpRadzen.HttpApi` 包的 `MessageController`（`api/abp-radzen/messages`）只开放当前用户的列表、详情（读取即已读）、未读数、单条/批量/全部已读和类型查询；`IMessageAppService` 的 Create/Update/Delete 不路由。
+
 ### 关联账户
 
 独立模块：`src/Abp.RadzenUI.LinkAccounts`
@@ -466,6 +468,7 @@ builder.ConfigureAbpRadzenUI();
 - 消息正文如果可能是 HTML，要同时考虑渲染效果和安全边界，暗黑主题下还要处理正文内部内联颜色导致的不可见问题。
 - 公共 CRUD 页面优先继承 `AbpCrudPageBase`，保持分页、权限、通知和错误处理一致。
 - 修改 UI 后建议同时检查移动端布局，主布局中 `768px` 以下会进入移动端侧栏行为。
+- 对外开放 REST：只在 `src/Abp.RadzenUI.HttpApi` 里手写控制器，并且只路由审查过的方法；不要对 RadzenUI 应用程序集开 `ConventionalControllers`。`RoleClaimAppService`、`OrganizationUnitAppService`、`DashboardAppService`、`MessageAppService.Create/Update` 目前自身不做授权，开放之前必须先补齐授权。
 
 ## 常用命令
 

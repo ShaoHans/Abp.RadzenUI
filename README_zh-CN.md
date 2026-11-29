@@ -39,6 +39,7 @@ Abp RadzenUI 是一个基于 [ABP](https://github.com/abpframework/abp) 框架�
 
 - `AbpRadzen.Blazor.Server.UI`：完整的 Blazor Server UI 主题包，包含内置页面、菜单、本地化和宿主集成能力。
 - `AbpRadzen.LinkAccounts`：独立的关联账户应用层包。
+- `AbpRadzen.HttpApi`：按需引用的内置模块 HTTP 接口包（目前只有当前用户消息，路由 `api/abp-radzen/messages`），在宿主 Web 模块上加 `[DependsOn(typeof(AbpRadzenUIHttpApiModule))]` 即可。
 - `AbpRadzen.EntityFrameworkCore`：统一的 EF Core 包，内置数据字典和消息模块的实体映射。
 - `AbpRadzen.Application.Contracts`、`AbpRadzen.Application`、`AbpRadzen.Domain`、`AbpRadzen.Domain.Shared`：用于自定义组合的分层基础包。
 

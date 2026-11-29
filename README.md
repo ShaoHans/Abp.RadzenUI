@@ -39,6 +39,7 @@ Password:  **1q2w#E***
 
 - `AbpRadzen.Blazor.Server.UI`: the full Blazor Server UI theme package with built-in pages, menus, localization, and host-side integration.
 - `AbpRadzen.LinkAccounts`: the standalone linked-accounts application package.
+- `AbpRadzen.HttpApi`: opt-in HTTP API controllers for built-in modules (currently the current user's messages under `api/abp-radzen/messages`). Add `[DependsOn(typeof(AbpRadzenUIHttpApiModule))]` to your web module.
 - `AbpRadzen.EntityFrameworkCore`: the unified EF Core package for the built-in Data Dictionary and Messages modules.
 - `AbpRadzen.Application.Contracts`, `AbpRadzen.Application`, `AbpRadzen.Domain`, `AbpRadzen.Domain.Shared`: layered building blocks for custom composition outside the full UI package.
 
