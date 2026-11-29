@@ -60,10 +60,6 @@ jobs:
           echo "Packing $project"
           dotnet pack --no-build -c Release "$project" -p:Version=$PACKAGE_VERSION -o ./artifacts
         done <<< "$PACKAGE_PROJECTS"
-    - name: Add nuget source
-      run: dotnet nuget add source --username ShaoHans --password ${{ secrets.NUGET_TOKEN }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/ShaoHans/index.json"
-    - name: Publish the package to Github Packages
-      run: dotnet nuget push ./artifacts/*.nupkg --api-key ${{ secrets.NUGET_TOKEN }} --source github --skip-duplicate
     # Trusted Publishing：用 OIDC 换取 1 小时有效的临时 API key，紧挨推送步骤以免过期
     - name: NuGet login (OIDC → temp API key)
       uses: NuGet/login@v1
