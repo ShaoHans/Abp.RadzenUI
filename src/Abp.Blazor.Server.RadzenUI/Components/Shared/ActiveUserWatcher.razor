@@ -1,0 +1,84 @@
+@implements IDisposable
+@using Abp.RadzenUI.Features.ActiveUser
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.Extensions.Options
+@using System.Security.Principal
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+@inject IActiveUserSessionRegistry Registry
+@inject IActiveUserChecker Checker
+@inject IOptions<AbpRadzenUIActiveUserOptions> Options
+
+@* 不渲染任何内容：登录用户被停用后，让这个已打开的 Blazor 连接立即退出登录。 *@
+
+@code {
+    private IDisposable? _registration;
+    private CancellationTokenSource? _cts;
+    private Guid _userId;
+    private Guid? _tenantId;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        var principal = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
+        if (principal.Identity is not { IsAuthenticated: true } identity || identity.FindUserId() is not { } userId)
+        {
+            return;
+        }
+
+        _userId = userId;
+        _tenantId = identity.FindTenantId();
+        _registration = Registry.Register(userId, SignOutAsync);
+
+        var interval = Options.Value.RecheckInterval;
+        if (interval > TimeSpan.Zero)
+        {
+            _cts = new CancellationTokenSource();
+            _ = RecheckLoopAsync(interval, _cts.Token);
+        }
+    }
+
+    private async Task RecheckLoopAsync(TimeSpan interval, CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(interval);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                bool active;
+                try
+                {
+                    active = await Checker.IsActiveAsync(_userId, _tenantId);
+                }
+                catch (Exception) when (!cancellationToken.IsCancellationRequested)
+                {
+                    // 读缓存或数据库临时失败不当作停用，下个周期再查。
+                    continue;
+                }
+
+                if (!active)
+                {
+                    await SignOutAsync();
+                    return;
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private Task SignOutAsync() =>
+        InvokeAsync(() => Navigation.NavigateTo("/account/logout", forceLoad: true));
+
+    public void Dispose()
+    {
+        _registration?.Dispose();
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
+}

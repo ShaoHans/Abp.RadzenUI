@@ -1,3 +1,4 @@
+using Abp.RadzenUI.Features.ActiveUser;
 using Abp.RadzenUI.Features.Settings;
 using Abp.RadzenUI.Infrastructure.Bundling;
 using Abp.RadzenUI.Features.Avatar;
@@ -33,6 +34,7 @@ using Volo.Abp.Identity.EntityFrameworkCore;
 using Volo.Abp.Localization;
 using Volo.Abp.Modularity;
 using Volo.Abp.PermissionManagement.EntityFrameworkCore;
+using Volo.Abp.Security.Claims;
 using Volo.Abp.SettingManagement.EntityFrameworkCore;
 using Volo.Abp.SettingManagement.Localization;
 using Volo.Abp.TenantManagement.EntityFrameworkCore;
@@ -99,6 +101,18 @@ public class AbpRadzenUIModule : AbpModule
                 };
             }
         );
+
+        // 停用用户立即失效：is_active 作为动态声明随缓存刷新，每个请求在 UseDynamicClaims 里检查。
+        // 需要宿主启用 AbpClaimsPrincipalFactoryOptions.IsDynamicClaimsEnabled 并调用 app.UseDynamicClaims()。
+        Configure<AbpClaimsPrincipalFactoryOptions>(options =>
+        {
+            options.Contributors.Add<ActiveUserClaimsPrincipalContributor>();
+            options.DynamicContributors.Add<ActiveUserDynamicClaimsPrincipalContributor>();
+            if (!options.DynamicClaims.Contains(ActiveUserClaimTypes.IsActive))
+            {
+                options.DynamicClaims.Add(ActiveUserClaimTypes.IsActive);
+            }
+        });
 
         context.Services.AddMapperlyObjectMapper();
 
