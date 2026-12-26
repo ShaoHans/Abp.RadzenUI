@@ -42,6 +42,9 @@
     "Permission:Ou.ManageRoles": "Roolien hallinta",
     "TabPages:Enable": "Ota sivuvälilehdet käyttöön",
     "TabPages:Close": "Sulje välilehti",
+    "TabPages:CloseOthers": "Sulje muut välilehdet",
+    "TabPages:CloseRight": "Sulje oikealla olevat välilehdet",
+    "TabPages:CloseAll": "Sulje kaikki välilehdet",
     "TabPages:Label": "Avoimet sivut"
   }
 }

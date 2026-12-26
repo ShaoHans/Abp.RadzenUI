@@ -42,6 +42,9 @@
     "Permission:Ou.ManageRoles": "Rollen beheren",
     "TabPages:Enable": "Paginatabbladen inschakelen",
     "TabPages:Close": "Tabblad sluiten",
+    "TabPages:CloseOthers": "Andere tabbladen sluiten",
+    "TabPages:CloseRight": "Tabbladen rechts sluiten",
+    "TabPages:CloseAll": "Alle tabbladen sluiten",
     "TabPages:Label": "Geopende pagina’s"
   }
 }

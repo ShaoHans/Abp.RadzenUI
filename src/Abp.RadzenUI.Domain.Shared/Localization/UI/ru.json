@@ -42,6 +42,9 @@
     "Permission:Ou.ManageRoles": "Управление ролями",
     "TabPages:Enable": "Включить вкладки страниц",
     "TabPages:Close": "Закрыть вкладку",
+    "TabPages:CloseOthers": "Закрыть другие вкладки",
+    "TabPages:CloseRight": "Закрыть вкладки справа",
+    "TabPages:CloseAll": "Закрыть все вкладки",
     "TabPages:Label": "Открытые страницы"
   }
 }

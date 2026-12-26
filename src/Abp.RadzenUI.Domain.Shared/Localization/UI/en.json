@@ -392,6 +392,9 @@
     "Setting:Timezone.Hint": "Dates and times across the system are shown in this time zone.",
     "TabPages:Enable": "Enable tab pages",
     "TabPages:Close": "Close tab",
+    "TabPages:CloseOthers": "Close other tabs",
+    "TabPages:CloseRight": "Close tabs to the right",
+    "TabPages:CloseAll": "Close all tabs",
     "TabPages:Label": "Open pages"
   }
 }

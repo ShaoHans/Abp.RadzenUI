@@ -2,12 +2,14 @@ using System.Text.RegularExpressions;
 using Abp.RadzenUI.Components.Layout;
 using Abp.RadzenUI.Features.TabPages;
 using Abp.RadzenUI.Localization;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.JSInterop;
 using Moq;
+using Radzen;
 using Xunit;
 
 namespace Abp.RadzenUI.TabPages.Tests;
@@ -51,9 +53,16 @@ public class TabPageBarTests : TabPageTestBase
             .AddSingleton(manager)
             .AddSingleton(localizer.Object)
             .AddSingleton(Mock.Of<IJSRuntime>())
+            .AddSingleton<ContextMenuService>()
+            .AddSingleton<NavigationManager, FakeNavigationManager>()
             .BuildServiceProvider();
         await using var renderer = new HtmlRenderer(services, NullLoggerFactory.Instance);
         return await renderer.Dispatcher.InvokeAsync(async () =>
             (await renderer.RenderComponentAsync<TabPageBar>()).ToHtmlString());
+    }
+
+    private sealed class FakeNavigationManager : NavigationManager
+    {
+        public FakeNavigationManager() => Initialize("https://localhost/", "https://localhost/");
     }
 }

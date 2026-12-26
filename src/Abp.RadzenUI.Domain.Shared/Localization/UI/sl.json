@@ -42,6 +42,9 @@
     "Permission:Ou.ManageRoles": "Upravljanje vlog",
     "TabPages:Enable": "Omogoči zavihke strani",
     "TabPages:Close": "Zapri zavihek",
+    "TabPages:CloseOthers": "Zapri druge zavihke",
+    "TabPages:CloseRight": "Zapri zavihke na desni",
+    "TabPages:CloseAll": "Zapri vse zavihke",
     "TabPages:Label": "Odprte strani"
   }
 }

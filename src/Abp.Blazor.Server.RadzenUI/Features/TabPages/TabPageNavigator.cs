@@ -37,9 +37,13 @@ public sealed class TabPageNavigator(NavigationManager navigation, TabPageManage
         _registration = null;
     }
 
-    public void Close(TabPage tab)
+    public void Close(TabPage tab) => LeaveClosed(manager.Close(tab.Path));
+
+    public void Close(TabPage tab, TabPageCloseScope scope) => LeaveClosed(manager.Close(tab, scope));
+
+    private void LeaveClosed(string? url)
     {
-        if (manager.Close(tab.Path) is not { } url)
+        if (url is null)
         {
             return;
         }

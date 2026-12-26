@@ -42,6 +42,9 @@
     "Permission:Ou.ManageRoles": "Gestionarea rolurilor",
     "TabPages:Enable": "Activează filele de pagini",
     "TabPages:Close": "Închide fila",
+    "TabPages:CloseOthers": "Închide celelalte file",
+    "TabPages:CloseRight": "Închide filele din dreapta",
+    "TabPages:CloseAll": "Închide toate filele",
     "TabPages:Label": "Pagini deschise"
   }
 }

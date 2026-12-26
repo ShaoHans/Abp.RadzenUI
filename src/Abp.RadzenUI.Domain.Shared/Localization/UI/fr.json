@@ -42,6 +42,9 @@
     "Permission:Ou.ManageRoles": "Gestion des rôles",
     "TabPages:Enable": "Activer les onglets de pages",
     "TabPages:Close": "Fermer l’onglet",
+    "TabPages:CloseOthers": "Fermer les autres onglets",
+    "TabPages:CloseRight": "Fermer les onglets à droite",
+    "TabPages:CloseAll": "Fermer tous les onglets",
     "TabPages:Label": "Pages ouvertes"
   }
 }

@@ -42,6 +42,9 @@
     "Permission:Ou.ManageRoles": "Gestión de roles",
     "TabPages:Enable": "Habilitar pestañas de páginas",
     "TabPages:Close": "Cerrar pestaña",
+    "TabPages:CloseOthers": "Cerrar otras pestañas",
+    "TabPages:CloseRight": "Cerrar pestañas a la derecha",
+    "TabPages:CloseAll": "Cerrar todas las pestañas",
     "TabPages:Label": "Páginas abiertas"
   }
 }

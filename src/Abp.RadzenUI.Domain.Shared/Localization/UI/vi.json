@@ -42,6 +42,9 @@
     "Permission:Ou.ManageRoles": "Quản lý vai trò",
     "TabPages:Enable": "Bật thẻ trang",
     "TabPages:Close": "Đóng thẻ",
+    "TabPages:CloseOthers": "Đóng các thẻ khác",
+    "TabPages:CloseRight": "Đóng các thẻ bên phải",
+    "TabPages:CloseAll": "Đóng tất cả thẻ",
     "TabPages:Label": "Các trang đang mở"
   }
 }

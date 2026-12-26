@@ -204,6 +204,55 @@ public sealed class TabPageManager
         return null;
     }
 
+    public bool CanClose(TabPage tab, TabPageCloseScope scope) => GetClosing(tab, scope).Count > 0;
+
+    /// <summary>
+    /// 以 <paramref name="tab"/> 为基准关闭多个页签。当前页也在其中时返回应跳转的地址，它在跳转成功后才移除，其余立即移除。
+    /// </summary>
+    public string? Close(TabPage tab, TabPageCloseScope scope)
+    {
+        var closing = GetClosing(tab, scope);
+        if (!IsRecording || closing.Count == 0)
+        {
+            return null;
+        }
+
+        foreach (var item in closing.Where(x => x != Active))
+        {
+            Remove(item);
+        }
+
+        SaveIndex();
+        Changed?.Invoke();
+
+        if (Active is null || !closing.Contains(Active))
+        {
+            return null;
+        }
+
+        var target = scope == TabPageCloseScope.All ? Find(TabPagePath.Home)! : tab;
+        _pendingClose = new PendingClose(Active, target.Path);
+        return target.Url;
+    }
+
+    private List<TabPage> GetClosing(TabPage tab, TabPageCloseScope scope)
+    {
+        var index = _tabs.IndexOf(tab);
+        if (index < 0 || (scope == TabPageCloseScope.All && !_tabs.Any(x => x.IsHome)))
+        {
+            return [];
+        }
+
+        return _tabs
+            .Where((x, i) => !x.IsHome && scope switch
+            {
+                TabPageCloseScope.Others => x != tab,
+                TabPageCloseScope.Right => i > index,
+                _ => true,
+            })
+            .ToList();
+    }
+
     /// <summary>切换开关。两个方向都清空已保存的内容，且不重建当前页。</summary>
     public async Task SetEnabledAsync(bool enabled)
     {

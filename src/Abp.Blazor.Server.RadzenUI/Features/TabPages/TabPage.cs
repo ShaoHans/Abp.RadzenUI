@@ -1,5 +1,18 @@
 namespace Abp.RadzenUI.Features.TabPages;
 
+/// <summary>一次关闭多个页签的范围，均不含首页。</summary>
+public enum TabPageCloseScope
+{
+    /// <summary>指定页签以外的页签。</summary>
+    Others,
+
+    /// <summary>排在指定页签之后的页签。</summary>
+    Right,
+
+    /// <summary>全部页签。没有首页时不可用，因为至少要保留一个页签。</summary>
+    All,
+}
+
 /// <summary>一个已打开的页签。</summary>
 public sealed class TabPage
 {

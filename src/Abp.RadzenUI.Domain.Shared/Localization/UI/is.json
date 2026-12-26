@@ -42,6 +42,9 @@
     "Permission:Ou.ManageRoles": "Stjórnun hlutverka",
     "TabPages:Enable": "Virkja síðuflipa",
     "TabPages:Close": "Loka flipa",
+    "TabPages:CloseOthers": "Loka öðrum flipum",
+    "TabPages:CloseRight": "Loka flipum til hægri",
+    "TabPages:CloseAll": "Loka öllum flipum",
     "TabPages:Label": "Opnar síður"
   }
 }

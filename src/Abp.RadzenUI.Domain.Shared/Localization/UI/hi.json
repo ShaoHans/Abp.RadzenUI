@@ -42,6 +42,9 @@
     "Permission:Ou.ManageRoles": "भूमिका प्रबंधन",
     "TabPages:Enable": "टैब पेज सक्षम करें",
     "TabPages:Close": "टैब बंद करें",
+    "TabPages:CloseOthers": "अन्य टैब बंद करें",
+    "TabPages:CloseRight": "दाईं ओर के टैब बंद करें",
+    "TabPages:CloseAll": "सभी टैब बंद करें",
     "TabPages:Label": "खुले हुए पेज"
   }
 }

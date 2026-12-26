@@ -42,6 +42,9 @@
     "Permission:Ou.ManageRoles": "Διαχείριση ρόλων",
     "TabPages:Enable": "Ενεργοποίηση καρτελών σελίδων",
     "TabPages:Close": "Κλείσιμο καρτέλας",
+    "TabPages:CloseOthers": "Κλείσιμο άλλων καρτελών",
+    "TabPages:CloseRight": "Κλείσιμο καρτελών στα δεξιά",
+    "TabPages:CloseAll": "Κλείσιμο όλων των καρτελών",
     "TabPages:Label": "Ανοιχτές σελίδες"
   }
 }

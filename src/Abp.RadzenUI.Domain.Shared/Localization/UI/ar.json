@@ -42,6 +42,9 @@
     "Permission:Ou.ManageRoles": "إدارة الأدوار",
     "TabPages:Enable": "تفعيل علامات تبويب الصفحات",
     "TabPages:Close": "إغلاق علامة التبويب",
+    "TabPages:CloseOthers": "إغلاق علامات التبويب الأخرى",
+    "TabPages:CloseRight": "إغلاق علامات التبويب التالية",
+    "TabPages:CloseAll": "إغلاق جميع علامات التبويب",
     "TabPages:Label": "الصفحات المفتوحة"
   }
 }

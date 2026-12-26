@@ -42,6 +42,9 @@
     "Permission:Ou.ManageRoles": "مدیریت نقش‌ها",
     "TabPages:Enable": "فعال‌سازی زبانه‌های صفحه",
     "TabPages:Close": "بستن زبانه",
+    "TabPages:CloseOthers": "بستن زبانه‌های دیگر",
+    "TabPages:CloseRight": "بستن زبانه‌های بعدی",
+    "TabPages:CloseAll": "بستن همهٔ زبانه‌ها",
     "TabPages:Label": "صفحه‌های باز"
   }
 }

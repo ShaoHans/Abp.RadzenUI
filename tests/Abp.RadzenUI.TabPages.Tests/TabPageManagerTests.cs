@@ -1,3 +1,4 @@
+using Abp.RadzenUI.Features.TabPages;
 using Xunit;
 
 namespace Abp.RadzenUI.TabPages.Tests;
@@ -87,6 +88,51 @@ public class TabPageManagerTests : TabPageTestBase
         Assert.Null(manager.Close("/a"));
         Assert.Equal(["/b"], Paths(manager));
         Assert.Equal("/b", manager.Active!.Path);
+    }
+
+    [Theory]
+    [InlineData(TabPageCloseScope.Others, "/c", "/b", "/,/b", "/b")]
+    [InlineData(TabPageCloseScope.Others, "/b", "/b", "/,/b", null)]
+    [InlineData(TabPageCloseScope.Right, "/a", "/b", "/,/a,/b", null)]
+    [InlineData(TabPageCloseScope.All, "/", "/b", "/", null)]
+    [InlineData(TabPageCloseScope.Others, "/c", "/", "/", "/")]
+    [InlineData(TabPageCloseScope.Right, "/c", "/a", "/,/a", "/a")]
+    [InlineData(TabPageCloseScope.All, "/b", "/c", "/", "/")]
+    public async Task Closing_several_tabs_keeps_the_home_and_leaves_the_active_one_last(
+        TabPageCloseScope scope, string active, string clicked, string remaining, string? navigatesTo)
+    {
+        var manager = await CreateEnabledAsync();
+        SetMenu(manager, ("/", "Home"));
+        foreach (var url in new[] { "/a", "/b", "/c", active })
+        {
+            Go(manager, url);
+        }
+
+        var target = manager.Close(manager.Tabs.Single(x => x.Path == clicked), scope);
+
+        Assert.Equal(navigatesTo, target is null ? null : PathOf(target));
+        if (target is not null)
+        {
+            // 跳转成功之前当前页签仍在。
+            Assert.Contains(active, Paths(manager));
+            Go(manager, target);
+        }
+
+        Assert.Equal(remaining.Split(','), Paths(manager));
+        Assert.NotNull(manager.Active);
+    }
+
+    [Fact]
+    public async Task Close_all_needs_a_home_to_return_to()
+    {
+        var manager = await CreateEnabledAsync("/a", "/b");
+        var tab = manager.Active!;
+
+        Assert.False(manager.CanClose(tab, TabPageCloseScope.All));
+        Assert.False(manager.CanClose(tab, TabPageCloseScope.Right));
+        Assert.True(manager.CanClose(tab, TabPageCloseScope.Others));
+        Assert.Null(manager.Close(tab, TabPageCloseScope.All));
+        Assert.Equal(["/a", "/b"], Paths(manager));
     }
 
     [Fact]

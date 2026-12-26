@@ -42,6 +42,9 @@
     "Permission:Ou.ManageRoles": "Szerepek kezelése",
     "TabPages:Enable": "Oldallapok engedélyezése",
     "TabPages:Close": "Lap bezárása",
+    "TabPages:CloseOthers": "Többi lap bezárása",
+    "TabPages:CloseRight": "Jobbra lévő lapok bezárása",
+    "TabPages:CloseAll": "Összes lap bezárása",
     "TabPages:Label": "Megnyitott oldalak"
   }
 }

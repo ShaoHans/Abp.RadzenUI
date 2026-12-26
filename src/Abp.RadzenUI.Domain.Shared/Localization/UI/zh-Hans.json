@@ -390,6 +390,9 @@
     "Setting:Timezone.Hint": "系统中的日期和时间按此时区显示。",
     "TabPages:Enable": "启用标签页",
     "TabPages:Close": "关闭标签页",
+    "TabPages:CloseOthers": "关闭其他标签页",
+    "TabPages:CloseRight": "关闭右侧标签页",
+    "TabPages:CloseAll": "关闭全部标签页",
     "TabPages:Label": "已打开的页面"
   }
 }

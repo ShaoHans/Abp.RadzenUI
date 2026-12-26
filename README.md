@@ -481,6 +481,8 @@ Configure<AbpRadzenUIOptions>(options =>
 
 Users switch it on or off in the theme sidebar. The choice is stored in a cookie, so it follows the browser, not the account.
 
+Right-click a tab to close it, the others, the ones to its right, or all of them; a middle click closes one. The mouse wheel scrolls a full bar.
+
 ### What a page has to do
 
 A `LocalizedDataGrid` saves and restores its filters, sorting and page number by itself. A plain `RadzenDataGrid`, or a grid on which the page binds `Settings`, `SettingsChanged` or `LoadSettings`, is not restored. Register other state, such as a search box, with `Track` in `OnInitialized`; a saved value is written back immediately:

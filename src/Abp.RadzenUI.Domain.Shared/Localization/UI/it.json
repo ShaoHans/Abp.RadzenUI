@@ -42,6 +42,9 @@
     "Permission:Ou.ManageRoles": "Gestione ruoli",
     "TabPages:Enable": "Abilita le schede delle pagine",
     "TabPages:Close": "Chiudi scheda",
+    "TabPages:CloseOthers": "Chiudi le altre schede",
+    "TabPages:CloseRight": "Chiudi le schede a destra",
+    "TabPages:CloseAll": "Chiudi tutte le schede",
     "TabPages:Label": "Pagine aperte"
   }
 }

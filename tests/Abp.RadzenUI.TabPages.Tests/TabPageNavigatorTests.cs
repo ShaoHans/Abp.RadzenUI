@@ -78,6 +78,17 @@ public class TabPageNavigatorTests : TabPageTestBase
         Assert.Equal(["/a"], Paths(manager));
     }
 
+    [Fact]
+    public async Task Closing_the_others_from_another_tab_navigates_to_it()
+    {
+        var (manager, navigator) = await StartAsync("/a", "/b", "/c");
+
+        navigator.Close(manager.Tabs[0], TabPageCloseScope.Others);
+
+        Assert.Equal("https://localhost/a", _navigation.Uri);
+        Assert.Equal(["/a"], Paths(manager));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

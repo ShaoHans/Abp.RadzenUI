@@ -9,6 +9,36 @@ window.abpRadzenTabPages = window.abpRadzenTabPages || {
             .forEach(key => window.sessionStorage.removeItem(key));
     },
 
+    attach: function (list) {
+        // The scrollbar is hidden, so a plain wheel has to scroll the row.
+        list.addEventListener("wheel", event => {
+            if (event.ctrlKey || event.shiftKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)
+                || list.scrollWidth <= list.clientWidth) {
+                return;
+            }
+
+            event.preventDefault();
+            // Firefox reports lines instead of pixels.
+            const delta = event.deltaY * (event.deltaMode === 1 ? 32 : 1);
+            list.scrollLeft += window.getComputedStyle(list).direction === "rtl" ? -delta : delta;
+        }, { passive: false });
+
+        // Middle click closes the tab instead of opening its link in a new browser tab.
+        const closeButton = event => event.button === 1 ? event.target.closest(".app-tab")?.querySelector(".app-tab__close") : null;
+        list.addEventListener("mousedown", event => {
+            if (closeButton(event)) {
+                event.preventDefault();
+            }
+        });
+        list.addEventListener("auxclick", event => {
+            const button = closeButton(event);
+            if (button) {
+                event.preventDefault();
+                button.click();
+            }
+        });
+    },
+
     // Not element.scrollIntoView(): that also scrolls the page.
     scrollIntoView: function (element) {
         let bar = element ? element.parentElement : null;

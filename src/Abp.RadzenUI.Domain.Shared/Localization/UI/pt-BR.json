@@ -42,6 +42,9 @@
     "Permission:Ou.ManageRoles": "Gerenciar funções",
     "TabPages:Enable": "Ativar abas de páginas",
     "TabPages:Close": "Fechar aba",
+    "TabPages:CloseOthers": "Fechar outras abas",
+    "TabPages:CloseRight": "Fechar abas à direita",
+    "TabPages:CloseAll": "Fechar todas as abas",
     "TabPages:Label": "Páginas abertas"
   }
 }

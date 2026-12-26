@@ -4,13 +4,15 @@
 @inject IJSRuntime JSRuntime
 @inject IStringLocalizer<AbpRadzenUIResource> L
 @inject TabPageManager TabPages
+@inject ContextMenuService ContextMenuService
 
 <nav class="app-tabs" aria-label="@L["TabPages:Label"]">
-    <ul class="app-tabs__list">
+    <ul class="app-tabs__list" @ref="_list">
         @foreach (var tab in TabPages.Tabs)
         {
             var isActive = tab == TabPages.Active;
-            <li @key="tab" @ref="_elements[tab]" class="@(isActive ? "app-tab app-tab--active" : "app-tab")">
+            <li @key="tab" @ref="_elements[tab]" class="@(isActive ? "app-tab app-tab--active" : "app-tab")"
+                @oncontextmenu="args => OpenMenu(args, tab)" @oncontextmenu:preventDefault="true">
                 @* Navigating to the current page can rebuild it, which would lose its state. *@
                 <a class="app-tab__link" href="@tab.Url" title="@tab.Title" aria-current="@(isActive ? "page" : null)" @onclick:preventDefault="isActive">
                     @if (!string.IsNullOrEmpty(tab.Icon))
@@ -21,7 +23,7 @@
                 </a>
                 @if (TabPages.CanClose(tab))
                 {
-                    <button type="button" class="app-tab__close" title="@L["TabPages:Close"]" aria-label="@($"{L["TabPages:Close"]}: {tab.Title}")" @onclick="() => OnClose.InvokeAsync(tab)">
+                    <button type="button" class="app-tab__close" title="@L["TabPages:Close"]" aria-label="@($"{L["TabPages:Close"]}: {tab.Title}")" @onclick="() => Navigator.Close(tab)">
                         <RadzenIcon Icon="close" aria-hidden="true" />
                     </button>
                 }
@@ -31,9 +33,10 @@
 </nav>
 
 @code {
-    [Parameter] public EventCallback<TabPage> OnClose { get; set; }
+    [Parameter, EditorRequired] public TabPageNavigator Navigator { get; set; } = default!;
 
     private readonly Dictionary<TabPage, ElementReference> _elements = [];
+    private ElementReference _list;
     private TabPage? _scrolledTo;
 
     protected override void OnInitialized()
@@ -48,6 +51,11 @@
             _elements.Remove(closed);
         }
 
+        if (firstRender)
+        {
+            await InvokeJsAsync("abpRadzenTabPages.attach", _list);
+        }
+
         var active = TabPages.Active;
         if (active == _scrolledTo)
         {
@@ -60,13 +68,47 @@
             return;
         }
 
+        await InvokeJsAsync("abpRadzenTabPages.scrollIntoView", element);
+    }
+
+    private void OpenMenu(MouseEventArgs args, TabPage tab)
+    {
+        ContextMenuService.Open(
+            args,
+            [
+                Item("TabPages:Close", "close", null, TabPages.CanClose(tab)),
+                Item("TabPages:CloseOthers", "tab_unselected", TabPageCloseScope.Others, TabPages.CanClose(tab, TabPageCloseScope.Others)),
+                Item("TabPages:CloseRight", "tab_close_right", TabPageCloseScope.Right, TabPages.CanClose(tab, TabPageCloseScope.Right)),
+                Item("TabPages:CloseAll", "clear_all", TabPageCloseScope.All, TabPages.CanClose(tab, TabPageCloseScope.All)),
+            ],
+            // Called by the menu popup, outside this component's event handling.
+            e => _ = InvokeAsync(() =>
+            {
+                ContextMenuService.Close();
+                if (e.Value is TabPageCloseScope scope)
+                {
+                    Navigator.Close(tab, scope);
+                }
+                else
+                {
+                    Navigator.Close(tab);
+                }
+            })
+        );
+
+        ContextMenuItem Item(string text, string icon, TabPageCloseScope? scope, bool enabled) =>
+            new() { Text = L[text], Icon = icon, Value = scope, Disabled = !enabled };
+    }
+
+    private async Task InvokeJsAsync(string identifier, ElementReference element)
+    {
         try
         {
-            await JSRuntime.InvokeVoidAsync("abpRadzenTabPages.scrollIntoView", element);
+            await JSRuntime.InvokeVoidAsync(identifier, element);
         }
         catch (Exception ex) when (ex is JSDisconnectedException or OperationCanceledException)
         {
-            // 浏览器已经不在，无需滚动。
+            // 浏览器已经不在，无需处理。
         }
     }
 

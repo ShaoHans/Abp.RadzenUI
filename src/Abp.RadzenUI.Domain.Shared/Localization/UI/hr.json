@@ -42,6 +42,9 @@
     "Permission:Ou.ManageRoles": "Upravljanje ulogama",
     "TabPages:Enable": "Omogući kartice stranica",
     "TabPages:Close": "Zatvori karticu",
+    "TabPages:CloseOthers": "Zatvori ostale kartice",
+    "TabPages:CloseRight": "Zatvori kartice zdesna",
+    "TabPages:CloseAll": "Zatvori sve kartice",
     "TabPages:Label": "Otvorene stranice"
   }
 }

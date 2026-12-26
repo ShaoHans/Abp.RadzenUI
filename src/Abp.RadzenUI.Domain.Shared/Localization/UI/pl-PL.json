@@ -42,6 +42,9 @@
     "Permission:Ou.ManageRoles": "Zarządzanie rolami",
     "TabPages:Enable": "Włącz karty stron",
     "TabPages:Close": "Zamknij kartę",
+    "TabPages:CloseOthers": "Zamknij inne karty",
+    "TabPages:CloseRight": "Zamknij karty po prawej",
+    "TabPages:CloseAll": "Zamknij wszystkie karty",
     "TabPages:Label": "Otwarte strony"
   }
 }

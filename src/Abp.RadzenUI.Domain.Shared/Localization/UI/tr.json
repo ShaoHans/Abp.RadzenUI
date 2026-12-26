@@ -42,6 +42,9 @@
     "Permission:Ou.ManageRoles": "Rolleri yönetme",
     "TabPages:Enable": "Sayfa sekmelerini etkinleştir",
     "TabPages:Close": "Sekmeyi kapat",
+    "TabPages:CloseOthers": "Diğer sekmeleri kapat",
+    "TabPages:CloseRight": "Sağdaki sekmeleri kapat",
+    "TabPages:CloseAll": "Tüm sekmeleri kapat",
     "TabPages:Label": "Açık sayfalar"
   }
 }

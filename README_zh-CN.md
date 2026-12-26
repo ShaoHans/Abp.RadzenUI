@@ -476,6 +476,8 @@ Configure<AbpRadzenUIOptions>(options =>
 
 用户在主题侧边栏中开启或关闭。选择保存在 Cookie 里，因此跟随浏览器而不是账号。
 
+右键页签可以关闭它、关闭其他、关闭右侧或关闭全部；鼠标中键关闭单个页签。页签放不下时，用滚轮横向滚动。
+
 ### 页面需要做什么
 
 `LocalizedDataGrid` 会自动保存和恢复筛选、排序和页码。原生 `RadzenDataGrid`，以及页面自己绑定了 `Settings`、`SettingsChanged` 或 `LoadSettings` 的表格不会恢复。其他状态（例如搜索框）在 `OnInitialized` 中用 `Track` 登记，有已保存的值时会立即写回：

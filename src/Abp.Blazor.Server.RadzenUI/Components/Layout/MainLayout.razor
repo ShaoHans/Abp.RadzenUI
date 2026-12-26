@@ -29,7 +29,7 @@
             <ChildContent>
                 @if (tabsVisible)
                 {
-                    <TabPageBar OnClose="CloseTab" />
+                    <TabPageBar Navigator="tabNavigator" />
                 }
                 <RadzenContentContainer Name="main" class="app-layout-main">
                     <RadzenRow Gap="1rem" class="app-layout-content">
@@ -232,8 +232,6 @@ else
 
         StateHasChanged();
     }
-
-    private void CloseTab(TabPage tab) => tabNavigator.Close(tab);
 
     public void Dispose()
     {

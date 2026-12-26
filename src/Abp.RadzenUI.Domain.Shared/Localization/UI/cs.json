@@ -42,6 +42,9 @@
     "Permission:Ou.ManageRoles": "Správa rolí",
     "TabPages:Enable": "Povolit karty stránek",
     "TabPages:Close": "Zavřít kartu",
+    "TabPages:CloseOthers": "Zavřít ostatní karty",
+    "TabPages:CloseRight": "Zavřít karty vpravo",
+    "TabPages:CloseAll": "Zavřít všechny karty",
     "TabPages:Label": "Otevřené stránky"
   }
 }

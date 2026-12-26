@@ -42,6 +42,9 @@
     "Permission:Ou.ManageRoles": "Verwaltung der Rollen",
     "TabPages:Enable": "Seitenregisterkarten aktivieren",
     "TabPages:Close": "Registerkarte schließen",
+    "TabPages:CloseOthers": "Andere Registerkarten schließen",
+    "TabPages:CloseRight": "Registerkarten rechts schließen",
+    "TabPages:CloseAll": "Alle Registerkarten schließen",
     "TabPages:Label": "Geöffnete Seiten"
   }
 }
