@@ -54,6 +54,13 @@ public class LocalizedDataGrid<TItem>
     private bool _handlesOwnSettings;
     private bool _disposed;
 
+    // After restoring, until the page's own first query was seen: that one asks for the first page and
+    // may arrive last. Rows that changed more often than this grid has queried did not come from the grid.
+    private bool _watchesRows;
+    private int _runningQueries;
+    private int _finishedQueries;
+    private int _rowChanges;
+
     public LocalizedDataGrid()
     {
         // Radzen defaults the pager's page-size dropdown to InputSize.Medium, and
@@ -110,6 +117,7 @@ public class LocalizedDataGrid<TItem>
     {
         // Radzen also calls OnPageSizeChanged for the parameter; only the pager is the user's choice.
         _settingParameters = true;
+        var rows = Data;
         try
         {
             if (!_defaultPageSizeSet)
@@ -127,6 +135,16 @@ public class LocalizedDataGrid<TItem>
         finally
         {
             _settingParameters = false;
+
+            if (_watchesRows)
+            {
+                if (!ReferenceEquals(rows, Data))
+                {
+                    _rowChanges++;
+                }
+
+                WatchLoadData();
+            }
         }
     }
 
@@ -177,6 +195,16 @@ public class LocalizedDataGrid<TItem>
         else
         {
             await rendered;
+        }
+
+        if (AreRowsOverwritten)
+        {
+            _watchesRows = false;
+            // AbpCrudPageBase takes the mark and leaves the first query to the grid.
+            if (TabPage!.TakeGridRestored(_claimedKey!))
+            {
+                await Reload();
+            }
         }
 
         if (firstRender && _appliedPageSize is not null)
@@ -372,6 +400,12 @@ public class LocalizedDataGrid<TItem>
     private async Task QueryRestoredAsync()
     {
         _restoring = false;
+        if (!_watchesRows)
+        {
+            _watchesRows = true;
+            WatchLoadData();
+        }
+
         // Radzen computes it with the PageSize parameter, not with the picked size.
         skip = CurrentPage * PageSize;
         await Reload();
@@ -386,6 +420,44 @@ public class LocalizedDataGrid<TItem>
             CurrentPage = 0;
             // Not saved right away: the query may just have failed, and a browser refresh can still get the page back.
             CalculatePager();
+        }
+    }
+
+    private bool AreRowsOverwritten => _watchesRows && !_disposed && _runningQueries == 0 && _rowChanges > _finishedQueries;
+
+    /// <summary>Counts the queries of this grid. The page passes its own callback again with each render.</summary>
+    private void WatchLoadData()
+    {
+        var loadData = LoadData;
+        if (!loadData.HasDelegate)
+        {
+            return;
+        }
+
+        LoadData = new EventCallback<LoadDataArgs>(null, async (LoadDataArgs args) =>
+        {
+            _runningQueries++;
+            try
+            {
+                await loadData.InvokeAsync(args);
+            }
+            finally
+            {
+                _ = FinishQueryAsync();
+            }
+        });
+    }
+
+    private async Task FinishQueryAsync()
+    {
+        // The render that passes the new rows can still be queued.
+        await Task.Yield();
+        _runningQueries--;
+        _finishedQueries++;
+
+        if (AreRowsOverwritten)
+        {
+            StateHasChanged();
         }
     }
 

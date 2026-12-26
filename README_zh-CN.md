@@ -507,6 +507,8 @@ Configure<AbpRadzenUIOptions>(options =>
 - **`TabStateKey`**：表格默认以 `TItem` 的类型名作为保存状态的键。同一页面上两个相同 `TItem` 的表格要指定不同的键。设为 `TabStateKey=""` 表示不参与，例如行内容依赖其他选中项的明细表格。
 - **`AbpCrudPageBase`**：如果修改了列表表格的 `TabStateKey`，页面要同时重写 `TabStateKey` 属性为相同的值。恢复列表期间由表格执行首次查询，因此不能假定 `await base.OnInitializedAsync()` 之后 `_entities` 已有数据。
 - **页面自己的首次加载**：如果页面在初始化时 `await` 之后再加载表格，应调用 `_grid.Reload()`，不要调用 `_grid.FirstPage(true)`，后者可能丢掉恢复出来的页码。
+- **页面自己查询第一页**：不继承 `AbpCrudPageBase`、又在 `OnInitializedAsync` 里直接查询的页面不用改。它的结果盖住恢复出来的那一页时，表格会再查一次。想省掉多余的查询，就把首次查询交给表格。
+- **自己改写地址栏的页面**：用 `history.replaceState` 等方式把筛选条件写进地址栏时，Blazor 不知道地址变了。改写后调用 `TabPage?.SetUrl(url)`，切回页签时才会回到这个地址；只使用其中的查询参数。改写时第一个参数要传 `history.state` 而不是 `null`，否则浏览器的后退会失灵，与是否启用标签页无关。
 - **查询条件**：`AbpCrudPageBase` 的子类如果要异步准备查询条件，应在 `UpdateGetListInputAsync` 中设置。写在 `await base.OnInitializedAsync()` 之前的异步代码，可能在表格恢复查询之后才执行完。
 - **不用 `LoadData` 的表格**：`Data` 要在表格首次渲染前赋值，例如用 `@if (_items is not null)` 包住表格。之后再更换 `Data`，Radzen 会重置筛选、排序和页码。
 

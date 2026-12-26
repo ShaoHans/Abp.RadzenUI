@@ -141,10 +141,29 @@ public sealed class TabPageManager
     /// </summary>
     public void ForgetCurrentPage() => _currentPath = null;
 
-    /// <summary>点击不带参数的菜单链接时，返回已有页签带参数的地址；无需改道时为 <c>null</c>。</summary>
+    /// <summary>
+    /// 又跳转到当前地址时调用，如点当前页面自己的菜单。此时 <see cref="Activate"/> 看不出变化，
+    /// 而页面通过 <see cref="TabPageContext.SetUrl"/> 设置的地址已经不再是地址栏里的。
+    /// </summary>
+    public void ReturnToCurrentUrl()
+    {
+        if (Context.Url is null)
+        {
+            return;
+        }
+
+        Context.ClearUrl();
+        if (IsRecording && Active is { } tab)
+        {
+            ChangeUrl(tab, _currentUrl);
+        }
+    }
+
+    /// <summary>从别的页面点击不带参数的菜单链接时，返回已有页签带参数的地址；无需改道时为 <c>null</c>。</summary>
     public string? GetMenuRedirect(string path, string pathAndQuery)
     {
         if (!IsRecording
+            || IsCurrent(path)
             || !_menuItems.ContainsKey(path)
             || TabPagePath.GetQuery(pathAndQuery).Length > 0
             || Find(path) is not { } tab
@@ -340,6 +359,25 @@ public sealed class TabPageManager
         Changed?.Invoke();
     }
 
+    internal void ApplyContextUrl()
+    {
+        if (IsRecording && Active is { } tab && Context.Url is { } url)
+        {
+            ChangeUrl(tab, TabPagePath.WithQueryOf(tab.Path, url));
+        }
+    }
+
+    private void ChangeUrl(TabPage tab, string url)
+    {
+        var previous = tab.Url;
+        SetUrl(tab, url);
+        if (tab.Url != previous)
+        {
+            SaveIndex();
+            Changed?.Invoke();
+        }
+    }
+
     private async Task InitializeCoreAsync(Task previous, string owner, bool enabled, bool suspended, bool ownerChanged)
     {
         // 上一个所有者可能还在加载，等它结束，否则它会覆盖这一次的结果。
@@ -447,6 +485,7 @@ public sealed class TabPageManager
         OpenCurrentTab();
         SaveIndex();
         ApplyContextTitle();
+        ApplyContextUrl();
         CaptureCurrent();
     }
 
@@ -481,6 +520,7 @@ public sealed class TabPageManager
     private void ChangeCurrentUrl()
     {
         _pendingClose = null;
+        Context.ClearUrl();
         if (!IsRecording || Active is not { } tab)
         {
             return;

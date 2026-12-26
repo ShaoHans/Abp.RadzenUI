@@ -30,6 +30,8 @@ public sealed class TabPageContext
 
     internal string? Title { get; private set; }
 
+    internal string? Url { get; private set; }
+
     /// <summary>
     /// 登记需要保存的状态，在页面的 <c>OnInitialized</c> 中调用。有快照时立即写回；同名重复登记以后者为准。
     /// 不要登记密码、密钥等敏感内容。
@@ -132,6 +134,25 @@ public sealed class TabPageContext
         }
     }
 
+    /// <summary>
+    /// 页面不经过 <c>NavigationManager</c> 改写地址栏（如 <c>history.replaceState</c>）后调用，
+    /// 切回页签时回到这个地址。只使用其中的查询参数，路径不能改变。
+    /// 改写时要保留 <c>history.state</c>，否则浏览器的后退会失灵。
+    /// </summary>
+    public void SetUrl(string url)
+    {
+        if (_isLeft || Url == url)
+        {
+            return;
+        }
+
+        Url = url;
+        _manager.ApplyContextUrl();
+    }
+
+    /// <summary>又跳转了一次，地址以跳转的为准。</summary>
+    internal void ClearUrl() => Url = null;
+
     internal void Leave() => _isLeft = true;
 
     /// <summary>标签页关闭时上下文跨页面复用，换页时清掉上一个页面的登记。</summary>
@@ -141,6 +162,7 @@ public sealed class TabPageContext
         _grids.Clear();
         _restoredGrids.Clear();
         Title = null;
+        Url = null;
         DropSnapshot();
     }
 

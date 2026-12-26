@@ -60,3 +60,4 @@
 - 地址没变，页面也可能重建：授权检查异步完成时，`AuthorizeRouteView` 会先卸下页面再新建（再点一次同一菜单就会触发）。“首次查询已由别人负责”这类标记只能使用一次，否则重建后的页面谁也不查询，会一直转圈。
 - Radzen 的 `QueryStringThemeService` 会阻止跳转、补上 `theme` / `wcag` / `rtl` 后重跳。自己的跳转处理函数会收到同一次跳转两次；保存地址时要去掉这些参数。
 - 选图标要两套字体都有：高级主题（material3 等）用本项目 `wwwroot/fonts` 里较旧的 Material Symbols，免费主题用 Radzen 包自带的新版。只在免费主题下看过不算，缺的图标会显示成一串文字（2026-12-26 `tab_close_inactive` 显示成 “ACTIVE”）。
+- `history.replaceState(null, …)` 会抹掉 Blazor 存在 `history.state` 里的序号。只要有跳转处理函数（Radzen 的 `QueryStringThemeService` 一直有），浏览器后退就会地址变了而页面不变。要传 `history.state`（2026-12-26 检查 ERP 时发现）。

@@ -57,6 +57,32 @@ public class TabPageNavigatorTests : TabPageTestBase
     }
 
     [Fact]
+    public async Task Clicking_the_menu_of_the_current_page_forgets_the_url_the_page_set()
+    {
+        var (manager, _) = await StartAsync("/orders");
+        SetMenu(manager, ("/orders", "Orders"));
+        manager.Context.SetUrl("/orders?status=Paid");
+
+        _navigation.Click("/orders");
+
+        Assert.Equal("https://localhost/orders", _navigation.Uri);
+        Assert.Equal("./orders", manager.Active!.Url);
+    }
+
+    [Fact]
+    public async Task Clicking_the_menu_of_another_page_goes_to_the_url_the_page_set()
+    {
+        var (manager, _) = await StartAsync("/orders?status=New");
+        SetMenu(manager, ("/orders", "Orders"));
+        manager.Context.SetUrl("/orders?status=Paid");
+        _navigation.NavigateTo("/other");
+
+        _navigation.Click("/orders");
+
+        Assert.Equal("https://localhost/orders?status=Paid", _navigation.Uri);
+    }
+
+    [Fact]
     public async Task Navigating_in_code_is_not_redirected()
     {
         var (manager, _) = await StartAsync("/products?code=A", "/b");
@@ -201,6 +227,7 @@ public class TabPageNavigatorTests : TabPageTestBase
             {
                 Uri = ToAbsoluteUri(uri).AbsoluteUri;
                 Navigated?.Invoke();
+                NotifyLocationChanged(intercepted);
             }
         }
     }

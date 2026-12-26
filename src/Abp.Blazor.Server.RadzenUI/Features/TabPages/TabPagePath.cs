@@ -35,6 +35,9 @@ public static class TabPagePath
             : absolute?.AbsoluteUri ?? uri;
     }
 
+    /// <summary>把 <paramref name="url"/> 的查询参数接到路径上，去掉 <c>#</c> 和外观参数。</summary>
+    internal static string WithQueryOf(string path, string url) => ToUrl(path) + RemoveAppearance(GetQuery(url.Split('#')[0]));
+
     internal static string ToUrl(string path) => "./" + path.TrimStart('/');
 
     /// <summary>不含 <c>?</c>；没有参数时为空字符串。</summary>

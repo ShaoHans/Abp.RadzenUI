@@ -267,13 +267,96 @@ public class TabPageManagerTests : TabPageTestBase
     [Fact]
     public async Task Menu_click_is_redirected_only_when_the_tab_has_a_query()
     {
-        var manager = await CreateEnabledAsync("/products?code=A", "/orders");
+        var manager = await CreateEnabledAsync("/products?code=A", "/orders", "/other");
         SetMenu(manager, ("/products", "Products"), ("/orders", "Orders"), ("/new", "New"));
 
         Assert.Equal("./products?code=A", manager.GetMenuRedirect("/products", "./products"));
         Assert.Null(manager.GetMenuRedirect("/products", "./products?code=B"));
         Assert.Null(manager.GetMenuRedirect("/orders", "./orders"));
         Assert.Null(manager.GetMenuRedirect("/new", "./new"));
+    }
+
+    [Fact]
+    public async Task Menu_click_on_the_current_page_is_not_redirected()
+    {
+        var manager = await CreateEnabledAsync("/products?code=A");
+        SetMenu(manager, ("/products", "Products"));
+
+        Assert.Null(manager.GetMenuRedirect("/products", "./products"));
+    }
+
+    [Theory]
+    [InlineData("/base/orders?status=Paid&theme=dark#x", "./orders?status=Paid")]
+    [InlineData("?status=Paid", "./orders?status=Paid")]
+    [InlineData("/base/orders", "./orders")]
+    public async Task Page_can_change_the_url_of_its_tab(string url, string expected)
+    {
+        var manager = await CreateEnabledAsync("/orders?status=New");
+        var filter = Track(manager, "filter", "");
+        filter.Value = "x";
+
+        manager.Context.SetUrl(url);
+        Go(manager, "/other");
+
+        Assert.Equal(expected, manager.Tabs[0].Url);
+        Assert.Equal(expected, Storage.Index!.Tabs[0].Url);
+
+        // 回到这个地址时，其余状态照常恢复。
+        Go(manager, expected);
+        Assert.Equal("x", Track(manager, "filter", "").Value);
+    }
+
+    [Fact]
+    public async Task Changed_url_survives_rendering_the_same_address_again()
+    {
+        var manager = await CreateEnabledAsync("/orders");
+        manager.Context.SetUrl("/orders?status=Paid");
+
+        manager.Activate("/orders", "./orders", createsTab: true);
+
+        Assert.Equal("./orders?status=Paid", manager.Active!.Url);
+    }
+
+    [Fact]
+    public async Task Navigating_to_another_query_replaces_the_changed_url()
+    {
+        var manager = await CreateEnabledAsync("/orders");
+        manager.Context.SetUrl("/orders?status=Paid");
+
+        Go(manager, "/orders?status=New");
+        manager.SetSuspended(true);
+        manager.SetSuspended(false);
+
+        Assert.Equal("./orders?status=New", manager.Active!.Url);
+    }
+
+    [Fact]
+    public async Task Left_page_cannot_change_the_url_of_the_next_tab()
+    {
+        var manager = await CreateEnabledAsync("/orders");
+        var left = manager.Context;
+        Go(manager, "/other");
+
+        left.SetUrl("/orders?status=Paid");
+
+        Assert.Equal(["./orders", "./other"], manager.Tabs.Select(x => x.Url));
+    }
+
+    [Fact]
+    public async Task Url_changed_while_tab_pages_are_off_is_used_when_they_are_turned_on()
+    {
+        var manager = CreateManager();
+        await manager.InitializeAsync(Owner, enabled: false, suspended: false);
+        Go(manager, "/orders");
+        manager.Context.SetUrl("/orders?status=Paid");
+
+        await manager.SetEnabledAsync(true);
+        Assert.Equal("./orders?status=Paid", manager.Active!.Url);
+
+        await manager.SetEnabledAsync(false);
+        Go(manager, "/other");
+        await manager.SetEnabledAsync(true);
+        Assert.Equal("./other", manager.Active!.Url);
     }
 
     [Fact]
