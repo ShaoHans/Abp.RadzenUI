@@ -22,6 +22,7 @@ Abp RadzenUI 是一个基于 [ABP](https://github.com/abpframework/abp) 框架�
 - [使用数据字典模块](#-使用数据字典模块)
 - [使用消息模块](#-使用消息模块)
 - [使用全局搜索 / 命令面板（Ctrl+K）](#-使用全局搜索--命令面板ctrlk)
+- [使用标签页](#-使用标签页)
 - [列表页布局](#-列表页布局)
 - [使用数据导出（Excel）](#-使用数据导出excel)
 - [界面预览](#-界面预览)
@@ -457,6 +458,64 @@ Configure<CommandPaletteOptions>(options =>
 这样面板里就会多出一个"产品"tab。完整示例见 [ProductCommandPaletteContributor](https://github.com/ShaoHans/Abp.RadzenUI/blob/main/samples/CRM.Blazor.Web/Search/ProductCommandPaletteContributor.cs)。
 
 `CommandPaletteOptions` 还提供 `Enabled`、`MinKeywordLength`、`MaxResultsPerGroup` 等配置项。
+
+## 📑 使用标签页
+
+标签页在内容区上方增加一排页签，用于在已打开的页面之间切换。服务器只渲染当前页面；页签以及每个页签的筛选、排序和页码存在浏览器的 `sessionStorage` 中，切回页签时重建页面并重新查询数据。
+
+### 开启
+
+标签页默认关闭。可以为尚未自行选择的用户设置默认值：
+
+```csharp
+Configure<AbpRadzenUIOptions>(options =>
+{
+    options.EnableTabPagesByDefault = true;
+});
+```
+
+用户在主题侧边栏中开启或关闭。选择保存在 Cookie 里，因此跟随浏览器而不是账号。
+
+### 页面需要做什么
+
+`LocalizedDataGrid` 会自动保存和恢复筛选、排序和页码。原生 `RadzenDataGrid`，以及页面自己绑定了 `Settings`、`SettingsChanged` 或 `LoadSettings` 的表格不会恢复。其他状态（例如搜索框）在 `OnInitialized` 中用 `Track` 登记，有已保存的值时会立即写回：
+
+```csharp
+@using Abp.RadzenUI.Features.TabPages
+
+@code {
+    private string? _keyword;
+
+    [CascadingParameter]
+    private TabPageContext? TabPage { get; set; }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        TabPage?.Track("keyword", () => _keyword, value => _keyword = value);
+
+        // 只用于不在菜单里的页面：菜单名优先。
+        TabPage?.SetTitle("订单 1001");
+    }
+}
+```
+
+`AbpCrudPageBase` 的子类已经有 `TabPage` 属性。不要登记密码、密钥等敏感内容。
+
+- **`TabStateKey`**：表格默认以 `TItem` 的类型名作为保存状态的键。同一页面上两个相同 `TItem` 的表格要指定不同的键。设为 `TabStateKey=""` 表示不参与，例如行内容依赖其他选中项的明细表格。
+- **`AbpCrudPageBase`**：如果修改了列表表格的 `TabStateKey`，页面要同时重写 `TabStateKey` 属性为相同的值。恢复列表期间由表格执行首次查询，因此不能假定 `await base.OnInitializedAsync()` 之后 `_entities` 已有数据。
+- **页面自己的首次加载**：如果页面在初始化时 `await` 之后再加载表格，应调用 `_grid.Reload()`，不要调用 `_grid.FirstPage(true)`，后者可能丢掉恢复出来的页码。
+- **查询条件**：`AbpCrudPageBase` 的子类如果要异步准备查询条件，应在 `UpdateGetListInputAsync` 中设置。写在 `await base.OnInitializedAsync()` 之前的异步代码，可能在表格恢复查询之后才执行完。
+- **不用 `LoadData` 的表格**：`Data` 要在表格首次渲染前赋值，例如用 `@if (_items is not null)` 包住表格。之后再更换 `Data`，Radzen 会重置筛选、排序和页码。
+
+### 限制
+
+- 不恢复滚动位置、展开行、弹框中未保存的内容，以及列宽、列显隐、列顺序和分组。
+- 同一路径只有一个页签（查询参数不计入），最多 20 个。单个页签的状态超过 8 KB 时不保存。
+- 查询参数 `theme`、`wcag`、`rtl` 属于 Radzen 的主题服务，不会保留在页签地址里。
+- 点击当前页面自己的菜单会重新打开该页面，与不启用标签页时相同。
+- 宽度不超过 768px 时不显示页签栏，也不保存状态。退出登录后页签清空。
+- 存储内容由 ASP.NET Core Data Protection 加密。**多实例部署必须共享 Data Protection 密钥**，否则浏览器访问到另一个实例时页签会丢失，且不会报错。
 
 ## 📐 列表页布局
 

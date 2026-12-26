@@ -173,6 +173,21 @@ app.UseRadzenUI();
 - Radzen 断点：`SizeSM` 768px、`SizeMD` 1024px。分栏限高的媒体查询必须与列的并排断点一致。
 - 这些 class 是对使用方公开的约定（README「列表页布局」），改名属于破坏性变更。
 
+## 标签页（Tab Pages）
+
+代码在 `src/Abp.Blazor.Server.RadzenUI/Features/TabPages`，界面在 `TabPageBar.razor`，设计见 `docs/design/tab-pages.md`，测试在 `tests/Abp.RadzenUI.TabPages.Tests`。服务器只渲染当前页面；页签和状态存在浏览器 `sessionStorage`（`ProtectedSessionStorage`），切回时重建页面并重新查询。
+
+- `TabPageManager`（Scoped）负责页签和快照规则；`ITabPageStorage` 读写浏览器存储；`TabPageContext` 是页面登记状态（`Track`）、设置标题和表格认领的入口；`TabPageNavigator` 接管跳转。
+- 默认值是 `AbpRadzenUIOptions.EnableTabPagesByDefault`，个人选择存 Cookie，由 `TabPagePreferenceService` 提供。
+- `LocalizedDataGrid` 自动保存和恢复筛选、排序、页码，参数 `TabStateKey`；`AbpCrudPageBase` 有同名可重写属性。
+
+维护时必须保持：
+
+- 激活放在 `MainLayout.OnParametersSet`，不能挪到 `LocationChanged`，那时新页面已经初始化完。激活要幂等。
+- 级联的 `TabPageContext` 始终非空（关闭时也是），`CascadingValue` 保持 `IsFixed="true"`。
+- 切换开关不能改变 `PageKey`，否则当前页重建、未保存的输入丢失。
+- `TabPageBar` 放在 `.app-layout-frame` 之外，否则列表页自动铺满失效。
+
 ## 菜单系统
 
 内置菜单贡献器在 `src/Abp.Blazor.Server.RadzenUI/Menus`：

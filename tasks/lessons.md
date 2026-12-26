@@ -48,3 +48,14 @@
 - 新列表页和弹框照现有页面的骨架写（2026-11-22 用户纠正本地化文本、消息中心风格不一致）：单表列表不套卡片、不重复页面标题，筛选放表格 `HeaderTemplate`（Small；有操作按钮时操作在左、筛选靠右）；编辑弹框用 `RadzenTemplateForm` + `DialogFormLayout`、标签在上、只读字段用 `Disabled`、宽 600px，不用浮动标签的 `RadzenFormField`。`RadzenSwitch` 没有尺寸参数且各主题几何不同，需要小一号时用 `Style="zoom:0.75"` 等比缩小，不要写死宽高。
 - 定高的 header 里不要用会换行的响应式栅格（2026-11-22 用户缩窄浏览器，右侧按钮掉到内容区）：`Size=12 SizeMD=8/4` 在 1024px 以下两列各占 100%，而 header 钉死 40px，第二行必然盖住页面。Header 现在始终单行：右侧按内容宽度不收缩，左侧 `min-width:0`，先压缩面包屑、再省略标题；≤480px 收紧按钮尺寸和间距。以后往 header 加按钮要重新核算 320px、481px、769px 三个临界宽度（material3 左右各多 8px 内边距、刷新按钮 40px，最紧）。
 - 全局搜索这类「异步列表 + 键盘选择」组件（2026-11-22 修 6 个 bug）：①关键字一变，旧结果就必须不可选，只在响应回来时丢弃过期结果不够（防抖期间回车会跳到上一次的结果）；②`RadzenTabs` 不要 `@bind-SelectedIndex` + `Change` 联动清数据，两个回调之间会渲染一帧「新 tab + 旧数据」，用 `SelectedIndexChanged` 一次改完；③`DialogService` 在路由跳转时会关掉所有弹框（含 `OpenSideAsync`），能触发跳转的全局弹框不能叠在表单弹框上；④`<RadzenComponents />` 在错误边界之外，弹框里漏出的异常会断开整个 circuit；⑤全局 keydown 拦截必须先放行 `isComposing || keyCode === 229`，组字时的 Esc 还要阻止冒泡，否则 Radzen 会关掉弹框；⑥改了 `_content` 下的 JS，脚本引用要走 `WithFileVersion`，否则升级后浏览器继续用旧脚本；⑦`RadzenTabs` 在 `SelectedIndexChanged` / `Change` **返回之后**才 `FocusAsync` 自己的 tab 栏，回调里 await 异步加载就会在加载结束时抢走焦点（还会打断输入法组字）：回调要立刻返回，在 `OnAfterRenderAsync` 里聚焦；测这类时序要派发真实点击事件，反射调用不在同一个渲染批次里，顺序不一样。
+- Radzen DataGrid 恢复页码时，偏移量要自己算：分页器里选的条数存在内部字段 `pageSize`，而应用设置时的 `skip` 是用 `PageSize` 参数算的，两者不同（每页条数不是默认 10）时偏移量是错的。`LocalizedDataGrid` 在查询前显式设置 `skip = CurrentPage * PageSize`。
+- Radzen DataGrid 的排序、筛选重新查询走内部方法 `ReloadInternal()`，**不经过**虚方法 `Reload()`。只重写 `Reload()` 会漏掉它们，要同时接 `SettingsChanged`。
+- Radzen DataGrid 有列筛选、已有数据且偏移量超过已有行数时，加载设置后不会重新查询。所以恢复表格状态必须先于第一次查询（恢复期间让 `Reload()` 直接返回）。
+- 恢复失败时不要用 `RadzenDataGrid.Reset()` 回退：它会连页面声明的 `SortOrder` 一起清掉，还会多查一次。应把恢复前取得的初始设置重新应用一遍。
+- 给 DataGrid 挂 `SettingsChanged` 要等首次 `OnAfterRenderAsync`：挂得太早，Radzen 在首次查询前先保存了设置，首次查询可能被漏掉（自带 `PageSize` 的表格）。
+- `RouteView` 渲染页面时没有 `@key`，同一路由只变参数（`/orders/1` → `/orders/2`）可能复用同一个组件实例。按路径区分状态时要自己用 `@key` 强制重建。
+- `Router` 比其他订阅者更早订阅 `LocationChanged` 并同步渲染，轮到后者时新页面已经初始化完。要在新页面初始化前做事，放到布局的 `OnParametersSet`。
+- 只要注册了 `RegisterLocationChangingHandler`，浏览器里每次点链接都要先往返一次服务器。只在功能启用期间注册，用完释放。
+- 经 JS 互操作读 `sessionStorage` 时，内容走 SignalR 单条消息（默认上限 32 KB），超限会断开连接。要分键存储并限制单项大小。
+- 地址没变，页面也可能重建：授权检查异步完成时，`AuthorizeRouteView` 会先卸下页面再新建（再点一次同一菜单就会触发）。“首次查询已由别人负责”这类标记只能使用一次，否则重建后的页面谁也不查询，会一直转圈。
+- Radzen 的 `QueryStringThemeService` 会阻止跳转、补上 `theme` / `wcag` / `rtl` 后重跳。自己的跳转处理函数会收到同一次跳转两次；保存地址时要去掉这些参数。

@@ -22,6 +22,7 @@ English | [简体中文](README_zh-CN.md)
 - [Use the Data Dictionary Module](#-use-the-data-dictionary-module)
 - [Use the Messages Module](#-use-the-messages-module)
 - [Use the Command Palette (Ctrl+K)](#-use-the-command-palette-ctrlk)
+- [Use Tab Pages](#-use-tab-pages)
 - [Lay Out List Pages](#-lay-out-list-pages)
 - [Use Data Export (Excel)](#-use-data-export-excel)
 - [Preview the Interface](#-preview-the-interface)
@@ -462,6 +463,64 @@ Configure<CommandPaletteOptions>(options =>
 That is all — a "Products" tab now appears in the palette. See [ProductCommandPaletteContributor](https://github.com/ShaoHans/Abp.RadzenUI/blob/main/samples/CRM.Blazor.Web/Search/ProductCommandPaletteContributor.cs) for the complete sample.
 
 `CommandPaletteOptions` also exposes `Enabled`, `MinKeywordLength`, and `MaxResultsPerGroup`.
+
+## 📑 Use Tab Pages
+
+Tab pages add a tab bar above the content for switching between opened pages. The server renders only the current page. The tabs, and the filters, sorting and page number of each one, live in the browser's `sessionStorage`; returning to a tab rebuilds the page and queries the data again.
+
+### Enable it
+
+Tab pages are off by default. Set the default for users who have not chosen themselves:
+
+```csharp
+Configure<AbpRadzenUIOptions>(options =>
+{
+    options.EnableTabPagesByDefault = true;
+});
+```
+
+Users switch it on or off in the theme sidebar. The choice is stored in a cookie, so it follows the browser, not the account.
+
+### What a page has to do
+
+A `LocalizedDataGrid` saves and restores its filters, sorting and page number by itself. A plain `RadzenDataGrid`, or a grid on which the page binds `Settings`, `SettingsChanged` or `LoadSettings`, is not restored. Register other state, such as a search box, with `Track` in `OnInitialized`; a saved value is written back immediately:
+
+```csharp
+@using Abp.RadzenUI.Features.TabPages
+
+@code {
+    private string? _keyword;
+
+    [CascadingParameter]
+    private TabPageContext? TabPage { get; set; }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        TabPage?.Track("keyword", () => _keyword, value => _keyword = value);
+
+        // Only for pages that are not in the menu: the menu name takes precedence.
+        TabPage?.SetTitle("Order 1001");
+    }
+}
+```
+
+Pages derived from `AbpCrudPageBase` already have the `TabPage` property. Do not track passwords, keys or other secrets.
+
+- **`TabStateKey`**: a grid saves its state under the type name of `TItem`. Give two grids of the same `TItem` on one page different keys. Set `TabStateKey=""` to opt a grid out, for example a detail grid whose rows depend on another selection.
+- **`AbpCrudPageBase`**: if you change `TabStateKey` on the list grid, override the `TabStateKey` property of the page with the same value. While a list is being restored the grid runs the first query, so do not assume that `_entities` is filled after `await base.OnInitializedAsync()`.
+- **Your own first load**: if a page loads its grid after an `await` during initialization, call `_grid.Reload()`, not `_grid.FirstPage(true)`, which can throw the restored page number away.
+- **Query conditions**: a page derived from `AbpCrudPageBase` that prepares conditions asynchronously must set them in `UpdateGetListInputAsync`. The grid can run the restoring query before code that precedes `await base.OnInitializedAsync()` has finished.
+- **Grids without `LoadData`**: assign `Data` before the grid is first rendered, for example by wrapping the grid in `@if (_items is not null)`. When `Data` changes later, Radzen resets the filters, sorting and page number.
+
+### Limits
+
+- Scroll position, expanded rows, unsaved dialogs, and column width, visibility, order and grouping are not restored.
+- There is one tab per path (the query string is not part of it) and at most 20 tabs. The state of a tab is not saved when it exceeds 8 KB.
+- The query parameters `theme`, `wcag` and `rtl` belong to Radzen's theme service and are not kept in the address of a tab.
+- Clicking the menu item of the current page opens the page afresh, as without tab pages.
+- The tab bar is hidden and nothing is saved on screens up to 768px wide. Signing out clears the tabs.
+- The stored data is encrypted with ASP.NET Core Data Protection. **Multi-instance deployments must share the Data Protection keys**, otherwise the tabs are lost, without an error, when the browser reaches another instance.
 
 ## 📐 Lay Out List Pages
 
