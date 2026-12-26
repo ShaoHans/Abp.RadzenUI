@@ -1444,6 +1444,15 @@ html, body {
     outline-offset: -2px;
 }
 
+/* Context menus (tabs, organization unit tree): same text and icon size as the tabs. */
+.rz-context-menu .rz-menu .rz-navigation-item-link {
+    font-size: 0.8125rem;
+}
+
+.rz-context-menu .rz-menu .rz-navigation-item-icon {
+    font-size: 1.125rem;
+}
+
 /* The profile menu is inline-block: on the text baseline it leaves a ~2px descender
    gap below it, pushing the header to 42px. */
 .app-header__profile.rz-profile-menu {
