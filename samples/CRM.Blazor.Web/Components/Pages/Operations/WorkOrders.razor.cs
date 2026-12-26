@@ -1,4 +1,5 @@
 using Abp.RadzenUI.Components.Shared;
+using Abp.RadzenUI.Features.TabPages;
 using Abp.RadzenUI;
 using CRM.Enums;
 using CRM.Localization;
@@ -12,6 +13,9 @@ namespace CRM.Blazor.Web.Components.Pages.Operations;
 
 public partial class WorkOrders : IDisposable
 {
+    [CascadingParameter]
+    private TabPageContext? TabPage { get; set; }
+
     [Inject]
     public IOperationAppService OperationAppService { get; set; } = default!;
 
@@ -45,6 +49,11 @@ public partial class WorkOrders : IDisposable
     protected override void OnInitialized()
     {
         base.OnInitialized();
+        TabPage?.Track("filter", () => _filter, v => _filter = v);
+        TabPage?.Track("status", () => _status, v => _status = v);
+        TabPage?.Track("priority", () => _priority, v => _priority = v);
+        TabPage?.Track("type", () => _type, v => _type = v);
+        TabPage?.Track("ownerName", () => _ownerName, v => _ownerName = v);
         _sideDialogCoordinator = SideDialogCoordinatorFactory.Create<WorkOrderDetailDto>();
     }
 

@@ -1,6 +1,7 @@
 @page "/operations/assets"
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize(CRMPermissions.Operations.Assets)]
+@using Abp.RadzenUI.Features.TabPages
 @inject IOperationAppService OperationAppService
 @inherits AbpRadzenUIComponentBase
 
@@ -74,9 +75,20 @@
     private AssetStatus? _status;
     private string? _category;
 
+    [CascadingParameter]
+    private TabPageContext? TabPage { get; set; }
+
     public Assets()
     {
         LocalizationResource = typeof(CRMResource);
+    }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        TabPage?.Track("filter", () => _filter, v => _filter = v);
+        TabPage?.Track("status", () => _status, v => _status = v);
+        TabPage?.Track("category", () => _category, v => _category = v);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

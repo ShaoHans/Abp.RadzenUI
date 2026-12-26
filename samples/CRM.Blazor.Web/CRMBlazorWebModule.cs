@@ -257,6 +257,7 @@ public class CRMBlazorWebModule : AbpModule
             options.Theme = new ThemeSettings { EnablePremiumTheme = true, };
 
             options.TitleBar.AllowSideMenuMultipleExpand = false;
+            options.EnableTabPagesByDefault = true;
 
             // configure external login provider icon
             options.ExternalLogin.Providers.Add(

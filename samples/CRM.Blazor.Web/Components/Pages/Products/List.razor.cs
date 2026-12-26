@@ -20,6 +20,7 @@ public partial class List : IDisposable
     public string? CodeQuery { get; set; }
 
     private bool _initialFilterApplied;
+    private bool _codeFilterActive;
     private string? _lastAppliedCode;
 
     public List()
@@ -36,6 +37,28 @@ public partial class List : IDisposable
     {
         base.OnInitialized();
         _sideDialogCoordinator = SideDialogCoordinatorFactory.Create<ProductDto>();
+        // While the list still shows the deep link's result, the restored page has to apply it again.
+        TabPage?.Track("initialFilterApplied", () => _initialFilterApplied && !_codeFilterActive, v => _initialFilterApplied = v);
+        TabPage?.Track("lastAppliedCode", () => _lastAppliedCode, v => _lastAppliedCode = v);
+
+        if (string.Equals(CodeQuery, _lastAppliedCode, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(CodeQuery))
+        {
+            _lastAppliedCode = CodeQuery;
+        }
+        else
+        {
+            // A new deep link: the saved column filters and page would hide the product it points to.
+            _initialFilterApplied = false;
+            if (TabPage?.HasGridSnapshot(TabStateKey) == true)
+            {
+                TabPage.DiscardGridSnapshot(TabStateKey);
+            }
+        }
     }
 
     protected override async Task OnParametersSetAsync()
@@ -45,13 +68,24 @@ public partial class List : IDisposable
         // Reload when navigated to a different ?code= while the page is already mounted.
         if (_grid is not null && !string.Equals(CodeQuery, _lastAppliedCode, StringComparison.Ordinal))
         {
+            _lastAppliedCode = CodeQuery;
             _initialFilterApplied = false;
-            await _grid.Reload();
+
+            // A column filter would take precedence over the code, and on a later page the single hit is out of
+            // range: Radzen would then query once more, without the code.
+            foreach (var column in _grid.ColumnsCollection)
+            {
+                column.ClearFilters();
+            }
+
+            await _grid.FirstPage(true);
         }
     }
 
     protected override async Task UpdateGetListInputAsync(LoadDataArgs args)
     {
+        _codeFilterActive = false;
+
         if (!string.IsNullOrEmpty(args.Filter))
         {
             // A grid column filter takes precedence and clears the deep-link filter.
@@ -63,6 +97,7 @@ public partial class List : IDisposable
             // Escape " as "" for the Dynamic LINQ string literal.
             GetListInput.Filter = $"Code == \"{CodeQuery.Replace("\"", "\"\"")}\"";
             _initialFilterApplied = true;
+            _codeFilterActive = true;
             _lastAppliedCode = CodeQuery;
         }
         else
