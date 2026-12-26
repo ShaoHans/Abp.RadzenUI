@@ -177,7 +177,7 @@ else
 
         if (tabPagesPreferred)
         {
-            await LoadTabTitlesAsync();
+            await LoadTabMenuAsync();
         }
 
         // Redirected to the login page meanwhile: LoginLayout has cleared the tabs.
@@ -189,10 +189,10 @@ else
         await TabPages.InitializeAsync($"{identity?.FindTenantId()}:{identity?.FindUserId()}", tabPagesPreferred, isMobile);
     }
 
-    private async Task LoadTabTitlesAsync()
+    private async Task LoadTabMenuAsync()
     {
         var menu = await MenuManager.GetMainMenuAsync();
-        TabPages.SetMenu(TabPageMenu.GetTitles(menu, NavigationManager.BaseUri));
+        TabPages.SetMenu(TabPageMenu.GetItems(menu, NavigationManager.BaseUri));
     }
 
     private async Task SetTabPagesEnabledAsync(bool enabled)
@@ -202,7 +202,7 @@ else
 
         if (enabled)
         {
-            await LoadTabTitlesAsync();
+            await LoadTabMenuAsync();
         }
 
         if (!disposed)

@@ -22,7 +22,7 @@ public sealed class TabPageManager
     private readonly ILogger<TabPageManager> _logger;
     private readonly List<TabPage> _tabs = [];
     private readonly Dictionary<string, TabPageSnapshot> _snapshots = new(TabPagePath.Comparer);
-    private Dictionary<string, string> _menuTitles = new(TabPagePath.Comparer);
+    private Dictionary<string, TabPageMenuItem> _menuItems = new(TabPagePath.Comparer);
 
     // 每个键最后一次写入；同一键的后一次写入等前一次结束。
     private readonly Dictionary<string, Task> _writes = new(TabPagePath.Comparer);
@@ -80,10 +80,10 @@ public sealed class TabPageManager
         await SetEnabledAsync(enabled);
     }
 
-    /// <param name="titlesByPath">规范化路径 → 菜单显示名；含 <c>/</c> 时生成固定的首页页签。</param>
-    public void SetMenu(IReadOnlyDictionary<string, string> titlesByPath)
+    /// <param name="itemsByPath">规范化路径 → 菜单项；含 <c>/</c> 时生成固定的首页页签。</param>
+    public void SetMenu(IReadOnlyDictionary<string, TabPageMenuItem> itemsByPath)
     {
-        _menuTitles = new Dictionary<string, string>(titlesByPath, TabPagePath.Comparer);
+        _menuItems = new Dictionary<string, TabPageMenuItem>(itemsByPath, TabPagePath.Comparer);
 
         if (IsRecording)
         {
@@ -94,7 +94,7 @@ public sealed class TabPageManager
 
         foreach (var tab in _tabs)
         {
-            UpdateTitle(tab);
+            UpdateDisplay(tab);
         }
 
         Changed?.Invoke();
@@ -145,7 +145,7 @@ public sealed class TabPageManager
     public string? GetMenuRedirect(string path, string pathAndQuery)
     {
         if (!IsRecording
-            || !_menuTitles.ContainsKey(path)
+            || !_menuItems.ContainsKey(path)
             || TabPagePath.GetQuery(pathAndQuery).Length > 0
             || Find(path) is not { } tab
             || TabPagePath.GetQuery(tab.Url).Length == 0)
@@ -286,7 +286,7 @@ public sealed class TabPageManager
         }
 
         tab.CustomTitle = title;
-        UpdateTitle(tab);
+        UpdateDisplay(tab);
         SaveIndex();
         Changed?.Invoke();
     }
@@ -357,7 +357,7 @@ public sealed class TabPageManager
             }
 
             var tab = new TabPage(item.Path, item.Url) { CustomTitle = item.CustomTitle, LastUsed = item.LastUsed };
-            UpdateTitle(tab);
+            UpdateDisplay(tab);
             _tabs.Add(tab);
             _lastUsed = Math.Max(_lastUsed, item.LastUsed);
         }
@@ -413,7 +413,7 @@ public sealed class TabPageManager
         if (tab is null)
         {
             tab = new TabPage(_currentPath, _currentUrl);
-            UpdateTitle(tab);
+            UpdateDisplay(tab);
             _tabs.Add(tab);
         }
         else if (!IsSameUrl(tab.Url, _currentUrl))
@@ -447,7 +447,7 @@ public sealed class TabPageManager
     private void EnsureHome()
     {
         var home = Find(TabPagePath.Home);
-        if (!_menuTitles.ContainsKey(TabPagePath.Home))
+        if (!_menuItems.ContainsKey(TabPagePath.Home))
         {
             if (home is not null)
             {
@@ -460,7 +460,7 @@ public sealed class TabPageManager
         if (home is null)
         {
             home = new TabPage(TabPagePath.Home, TabPagePath.ToUrl(TabPagePath.Home));
-            UpdateTitle(home);
+            UpdateDisplay(home);
         }
         else
         {
@@ -502,9 +502,12 @@ public sealed class TabPageManager
         Active = null;
     }
 
-    private void UpdateTitle(TabPage tab)
+    private void UpdateDisplay(TabPage tab)
     {
-        tab.Title = _menuTitles.GetValueOrDefault(tab.Path)
+        var item = _menuItems.GetValueOrDefault(tab.Path);
+        tab.Icon = item?.Icon;
+        tab.IconColor = item?.IconColor;
+        tab.Title = item?.Title
             ?? (string.IsNullOrWhiteSpace(tab.CustomTitle) ? TabPagePath.GetLastSegment(tab.Path) : tab.CustomTitle);
     }
 

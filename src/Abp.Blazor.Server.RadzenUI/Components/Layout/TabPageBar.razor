@@ -13,6 +13,10 @@
             <li @key="tab" @ref="_elements[tab]" class="@(isActive ? "app-tab app-tab--active" : "app-tab")">
                 @* Navigating to the current page can rebuild it, which would lose its state. *@
                 <a class="app-tab__link" href="@tab.Url" title="@tab.Title" aria-current="@(isActive ? "page" : null)" @onclick:preventDefault="isActive">
+                    @if (!string.IsNullOrEmpty(tab.Icon))
+                    {
+                        <RadzenIcon Icon="@tab.Icon" IconColor="@tab.IconColor" class="app-tab__icon" aria-hidden="true" />
+                    }
                     <span class="app-tab__title">@tab.Title</span>
                 </a>
                 @if (TabPages.CanClose(tab))

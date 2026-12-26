@@ -19,6 +19,11 @@ public sealed class TabPage
     /// <summary>显示的标题：菜单名 → 自定义标题 → 路径最后一段。</summary>
     public string Title { get; internal set; }
 
+    /// <summary>菜单的图标，不在菜单里的页面没有。</summary>
+    public string? Icon { get; internal set; }
+
+    public string? IconColor { get; internal set; }
+
     /// <summary>首页固定在最左，不可关闭。</summary>
     public bool IsHome { get; internal set; }
 

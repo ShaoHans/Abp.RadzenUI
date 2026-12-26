@@ -29,6 +29,19 @@ public class TabPageBarTests : TabPageTestBase
         Assert.Single(Regex.Matches(html, "aria-current"));
     }
 
+    [Fact]
+    public async Task Shows_the_menu_icon_only_where_there_is_one()
+    {
+        var manager = await CreateEnabledAsync("/a", "/b");
+        manager.SetMenu(new Dictionary<string, TabPageMenuItem> { ["/a"] = new("A", "group", "red"), ["/b"] = new("B") });
+
+        var html = await RenderAsync(manager);
+
+        var icon = Assert.Single(Regex.Matches(html, "<i[^>]*app-tab__icon[^>]*>([^<]*)</i>"));
+        Assert.Contains("red", icon.Value);
+        Assert.Equal("group", icon.Groups[1].Value.Trim());
+    }
+
     private static async Task<string> RenderAsync(TabPageManager manager)
     {
         var localizer = new Mock<IStringLocalizer<AbpRadzenUIResource>>();

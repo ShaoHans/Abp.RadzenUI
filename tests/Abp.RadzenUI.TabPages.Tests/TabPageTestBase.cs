@@ -38,7 +38,7 @@ public abstract class TabPageTestBase
     protected static string[] Paths(TabPageManager manager) => manager.Tabs.Select(x => x.Path).ToArray();
 
     protected static void SetMenu(TabPageManager manager, params (string Path, string Title)[] items) =>
-        manager.SetMenu(items.ToDictionary(x => x.Path, x => x.Title));
+        manager.SetMenu(items.ToDictionary(x => x.Path, x => new TabPageMenuItem(x.Title)));
 
     /// <summary>模拟页面：登记一个字段，返回可读写的状态。</summary>
     protected static Box<T> Track<T>(TabPageManager manager, string name, T initial)

@@ -1356,6 +1356,11 @@ html, body {
     transition: background-color var(--rz-transition), color var(--rz-transition);
 }
 
+/* Room for the icon, or hardly any text is left in a full row. */
+.app-tab:has(.app-tab__icon):has(.app-tab__close) {
+    min-width: 7.5rem;
+}
+
 .app-tab:hover {
     color: var(--rz-text-color);
     background-color: color-mix(in srgb, var(--rz-text-color) 6%, transparent);
@@ -1379,6 +1384,7 @@ html, body {
 .app-tab__link {
     display: flex;
     align-items: center;
+    justify-content: center;
     flex: 1;
     min-width: 0;
     height: 100%;
@@ -1391,11 +1397,15 @@ html, body {
     padding-inline-end: 0.25rem;
 }
 
+.app-tab__icon.rzi {
+    flex-shrink: 0;
+    margin-inline-end: 0.375rem;
+    font-size: 1.125rem;
+}
+
 .app-tab__title {
-    flex: 1;
     min-width: 0;
     overflow: hidden;
-    text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
