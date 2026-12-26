@@ -29,6 +29,12 @@ public partial class List
         ManagePermissionsPolicyName = IdentityPermissions.Roles.ManagePermissions;
     }
 
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        TabPage?.Track("filter", () => GetListInput.Filter, v => GetListInput.Filter = v);
+    }
+
     protected override async Task SetPermissionsAsync()
     {
         await base.SetPermissionsAsync();

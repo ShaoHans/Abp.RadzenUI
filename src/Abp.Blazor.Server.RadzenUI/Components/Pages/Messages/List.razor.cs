@@ -1,5 +1,6 @@
 using Abp.RadzenUI.Application.Contracts.Messages;
 using Abp.RadzenUI.Components.Shared;
+using Abp.RadzenUI.Features.TabPages;
 using Abp.RadzenUI.Localization;
 using Abp.RadzenUI.Infrastructure.Navigation;
 using Microsoft.AspNetCore.Components;
@@ -12,6 +13,9 @@ namespace Abp.RadzenUI.Components.Pages.Messages;
 
 public partial class List
 {
+    [CascadingParameter]
+    private TabPageContext? TabPage { get; set; }
+
     [Inject]
     protected IMessageAppService MessageAppService { get; set; } = default!;
 
@@ -59,6 +63,14 @@ public partial class List
             : _selectedMessages.Count == _messages.Count
                 ? true
                 : null;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        TabPage?.Track("keyword", () => _keyword, v => _keyword = v);
+        TabPage?.Track("messageType", () => _selectedMessageType, v => _selectedMessageType = v);
+        TabPage?.Track("readStatus", () => _readStatus, v => _readStatus = v);
+    }
 
     protected override async Task OnInitializedAsync()
     {

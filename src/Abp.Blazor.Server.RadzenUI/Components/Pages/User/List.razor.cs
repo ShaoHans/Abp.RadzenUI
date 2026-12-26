@@ -39,6 +39,7 @@ public partial class List
 
     protected override void OnInitialized()
     {
+        TabPage?.Track("filter", () => GetListInput.Filter, v => GetListInput.Filter = v);
         _extraColumns = RadzenColumnHelper
             .GetExtraPropertyMetas<IdentityUserDto>(
                 IdentityModuleExtensionConsts.ModuleName,

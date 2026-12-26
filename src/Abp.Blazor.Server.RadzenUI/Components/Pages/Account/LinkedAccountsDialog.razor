@@ -121,6 +121,9 @@
 </RadzenStack>
 
 @code {
+    [CascadingParameter]
+    private Abp.RadzenUI.Features.TabPages.TabPageContext? TabPage { get; set; }
+
     List<LinkedAccountDto> _items = [];
     LinkedAccountSessionDto? _session;
     int _directCount;
@@ -134,6 +137,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        TabPage?.SetTitle(L["LinkedAccounts:Title"]);
         await LoadAsync();
     }
 

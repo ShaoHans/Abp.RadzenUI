@@ -17,6 +17,14 @@ public partial class List
         LocalizationResource = typeof(AbpRadzenUIResource);
     }
 
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        TabPage?.Track("loginTimeStart", () => _loginTimeStart, v => _loginTimeStart = v);
+        TabPage?.Track("loginTimeEnd", () => _loginTimeEnd, v => _loginTimeEnd = v);
+        TabPage?.Track("userName", () => _userName, v => _userName = v);
+    }
+
     protected override Task UpdateGetListInputAsync(LoadDataArgs args)
     {
         GetListInput.LoginTimeStart = _loginTimeStart;

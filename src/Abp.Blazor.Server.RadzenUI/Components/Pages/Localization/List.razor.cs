@@ -1,6 +1,7 @@
 using System.Globalization;
 using Abp.RadzenUI.Application.Contracts.LocalizationTexts;
 using Abp.RadzenUI.Components.Shared;
+using Abp.RadzenUI.Features.TabPages;
 using Abp.RadzenUI.Localization;
 using Abp.RadzenUI.Permissions;
 using Microsoft.AspNetCore.Authorization;
@@ -14,6 +15,9 @@ namespace Abp.RadzenUI.Components.Pages.Localization;
 
 public partial class List
 {
+    [CascadingParameter]
+    private TabPageContext? TabPage { get; set; }
+
     [Inject]
     protected ILocalizationTextAppService LocalizationTextAppService { get; set; } = default!;
 
@@ -51,6 +55,15 @@ public partial class List
         LocalizationResource = typeof(AbpRadzenUIResource);
     }
 
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        TabPage?.Track("resource", () => _selectedResource, v => _selectedResource = v);
+        TabPage?.Track("culture", () => _selectedCulture, v => _selectedCulture = v);
+        TabPage?.Track("onlyOverridden", () => _onlyOverridden, v => _onlyOverridden = v);
+        TabPage?.Track("filter", () => _filter, v => _filter = v);
+    }
+
     protected override async Task OnInitializedAsync()
     {
         await SetPermissionsAsync();
@@ -58,8 +71,16 @@ public partial class List
         _resources = (await LocalizationTextAppService.GetResourcesAsync()).Items;
         _cultures = (await LocalizationTextAppService.GetCulturesAsync()).Items;
 
-        _selectedResource = _resources.FirstOrDefault()?.Name;
-        _selectedCulture = ResolveDefaultCulture();
+        // Keep what the tab page restored, as long as it is still offered.
+        if (!_resources.Any(r => r.Name == _selectedResource))
+        {
+            _selectedResource = _resources.FirstOrDefault()?.Name;
+        }
+
+        if (!_cultures.Any(c => c.CultureName == _selectedCulture))
+        {
+            _selectedCulture = ResolveDefaultCulture();
+        }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -72,7 +93,8 @@ public partial class List
         if (!_hasTriggeredInitialLoad && _grid is not null && CanQuery)
         {
             _hasTriggeredInitialLoad = true;
-            await _grid.FirstPage(true);
+            // Not FirstPage(true): this can be after the first render, and would drop the page the tab page restored.
+            await _grid.Reload();
         }
     }
 

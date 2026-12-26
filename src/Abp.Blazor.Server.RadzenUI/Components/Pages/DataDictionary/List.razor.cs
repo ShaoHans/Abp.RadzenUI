@@ -1,5 +1,6 @@
 using Abp.RadzenUI.Application.Contracts.DataDictionaries;
 using Abp.RadzenUI.Components.Shared;
+using Abp.RadzenUI.Features.TabPages;
 using Abp.RadzenUI.Localization;
 using Abp.RadzenUI.Permissions;
 using Microsoft.AspNetCore.Authorization;
@@ -13,6 +14,9 @@ namespace Abp.RadzenUI.Components.Pages.DataDictionary;
 
 public partial class List
 {
+    [CascadingParameter]
+    private TabPageContext? TabPage { get; set; }
+
     [Inject]
     protected IDataDictionaryTypeAppService TypeAppService { get; set; } = default!;
 
@@ -52,6 +56,12 @@ public partial class List
     public List()
     {
         LocalizationResource = typeof(AbpRadzenUIResource);
+    }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        TabPage?.Track("typeFilter", () => _typeFilter, v => _typeFilter = v);
     }
 
     protected override async Task OnInitializedAsync()
