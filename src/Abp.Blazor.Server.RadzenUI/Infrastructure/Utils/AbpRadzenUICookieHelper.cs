@@ -6,6 +6,7 @@ public static class AbpRadzenUICookieHelper
 {
     public const string ThemeKey = ".AbpRadzenUI.Theme";
     public const string PageSizeKey = ".AbpRadzenUI.PageSize";
+    public const string TabPagesKey = ".AbpRadzenUI.TabPages";
 
     public static void SetThemeCookie(HttpContext context, string theme)
     {
@@ -38,6 +39,19 @@ public static class AbpRadzenUICookieHelper
         return context.Request.Cookies.TryGetValue(PageSizeKey, out var value)
             && int.TryParse(value, out var pageSize)
             ? pageSize
+            : null;
+    }
+
+    public static bool? GetTabPagesCookie(HttpContext? context)
+    {
+        if (context is null)
+        {
+            return null;
+        }
+
+        return context.Request.Cookies.TryGetValue(TabPagesKey, out var value)
+            && bool.TryParse(value, out var enabled)
+            ? enabled
             : null;
     }
 

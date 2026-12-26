@@ -27,6 +27,7 @@
     <Project Path="tests/Abp.RadzenUI.LinkAccounts.Tests/Abp.RadzenUI.LinkAccounts.Tests.csproj" />
     <Project Path="tests/Abp.RadzenUI.HttpApi.Tests/Abp.RadzenUI.HttpApi.Tests.csproj" />
     <Project Path="tests/Abp.RadzenUI.ActiveUser.Tests/Abp.RadzenUI.ActiveUser.Tests.csproj" />
+    <Project Path="tests/Abp.RadzenUI.TabPages.Tests/Abp.RadzenUI.TabPages.Tests.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Abp.Blazor.Server.RadzenUI/Abp.Blazor.Server.RadzenUI.csproj" />

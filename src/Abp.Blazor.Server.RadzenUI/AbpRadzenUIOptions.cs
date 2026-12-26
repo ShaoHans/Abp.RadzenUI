@@ -21,6 +21,11 @@ public class AbpRadzenUIOptions
     /// static (no dynamic contributor is attached, and the menu is hidden).
     /// </summary>
     public bool EnableLocalizationManagement { get; set; } = true;
+
+    /// <summary>
+    /// Whether tab pages are enabled for users who have not chosen themselves. Default is <c>false</c>.
+    /// </summary>
+    public bool EnableTabPagesByDefault { get; set; } = false;
 }
 
 public class LoginPageSettings

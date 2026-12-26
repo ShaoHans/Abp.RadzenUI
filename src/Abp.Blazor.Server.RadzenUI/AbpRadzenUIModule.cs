@@ -3,6 +3,7 @@ using Abp.RadzenUI.Features.Settings;
 using Abp.RadzenUI.Infrastructure.Bundling;
 using Abp.RadzenUI.Features.Avatar;
 using Abp.RadzenUI.Features.Export;
+using Abp.RadzenUI.Features.TabPages;
 using Abp.RadzenUI.EntityFrameworkCore;
 using Abp.RadzenUI.LinkAccounts;
 using Abp.RadzenUI.Localization;
@@ -196,6 +197,9 @@ public class AbpRadzenUIModule : AbpModule
 
         context.Services.AddSingleton(typeof(AbpBlazorMessageLocalizerHelper<>));
         context.Services.AddScoped<GridPageSizePreferenceService>();
+        context.Services.AddScoped<TabPagePreferenceService>();
+        context.Services.AddScoped<ITabPageStorage, ProtectedSessionTabPageStorage>();
+        context.Services.AddScoped<TabPageManager>();
         context.Services.AddScoped<MessageCenterState>();
         context.Services.AddScoped<CommandPaletteState>();
         context.Services.AddScoped<MenuItemDecorationState>();
