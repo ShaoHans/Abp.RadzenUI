@@ -1,11 +1,15 @@
-﻿using System.Globalization;
+﻿using System.Collections;
+using System.Globalization;
 using System.Reflection;
+using System.Text.Json;
+using Abp.RadzenUI.Features.TabPages;
 using Abp.RadzenUI.Infrastructure.Services;
 using Abp.RadzenUI.Infrastructure.Utils;
 using Abp.RadzenUI.Localization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 using Radzen;
 using Radzen.Blazor;
@@ -24,7 +28,7 @@ public static class LocalizedDataGrid
 
 /// <summary>
 /// Localization override for RadzenDataGrid. A paged grid also reads and writes the page size
-/// cookie that is shared by all lists.
+/// cookie that is shared by all lists. Inside a tab page it saves and restores its filters, sorting and page.
 /// </summary>
 /// <typeparam name="TItem">Data type of table records.</typeparam>
 [CascadingTypeParameter(nameof(TItem))]
@@ -40,6 +44,15 @@ public class LocalizedDataGrid<TItem>
     private bool _settingParameters;
     private bool _checkFirstPage;
     private int? _appliedPageSize;
+
+    // Null when the grid does not take part in the tab pages.
+    private string? _claimedKey;
+    private string? _snapshot;
+    // From claiming a snapshot until the query with the restored state. Nothing else may query meanwhile.
+    private bool _restoring;
+    private bool _capturing;
+    private bool _handlesOwnSettings;
+    private bool _disposed;
 
     public LocalizedDataGrid()
     {
@@ -73,6 +86,20 @@ public class LocalizedDataGrid<TItem>
     [Inject]
     private IJSRuntime Js { get; set; } = default!;
 
+    [Inject]
+    private ILogger<LocalizedDataGrid<TItem>> Logger { get; set; } = default!;
+
+    [CascadingParameter]
+    private TabPageContext? TabPage { get; set; }
+
+    /// <summary>
+    /// The key the tab page saves this grid's filters, sorting and page under. Null (default) uses the
+    /// type name of <typeparamref name="TItem"/>, so give grids of the same type on one page different keys.
+    /// Empty opts out: use it for detail grids, whose rows depend on another selection.
+    /// </summary>
+    [Parameter]
+    public string? TabStateKey { get; set; }
+
     // Without paging or a selector there is nothing to share.
     private bool SharesPageSize => AllowPaging && PageSizeOptions?.Any() == true;
 
@@ -90,6 +117,9 @@ public class LocalizedDataGrid<TItem>
                 // Not in the constructor: Radzen's setter needs the render handle. A PageSize of the page still wins.
                 _defaultPageSizeSet = true;
                 PageSize = LocalizedDataGrid.DefaultPageSize;
+                _handlesOwnSettings = parameters.TryGetValue<object>(nameof(Settings), out _)
+                    || parameters.TryGetValue<object>(nameof(SettingsChanged), out _)
+                    || parameters.TryGetValue<object>(nameof(LoadSettings), out _);
             }
 
             return base.SetParametersAsync(parameters);
@@ -130,7 +160,24 @@ public class LocalizedDataGrid<TItem>
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        await base.OnAfterRenderAsync(firstRender);
+        if (firstRender && _claimedKey is not null)
+        {
+            // Not earlier: Radzen leaves out the first query when settings were saved before it.
+            // Without a receiver, as saving must not render the page.
+            SettingsChanged = new EventCallback<DataGridSettings>(null, (Action<DataGridSettings>)(_ => NotifyTabPage()));
+        }
+
+        var rendered = base.OnAfterRenderAsync(firstRender);
+
+        // The columns are registered by now. A hidden grid does not query, and loses its page when it is shown.
+        if (_restoring && Visible)
+        {
+            await Task.WhenAll(rendered, RestoreAsync());
+        }
+        else
+        {
+            await rendered;
+        }
 
         if (firstRender && _appliedPageSize is not null)
         {
@@ -162,7 +209,10 @@ public class LocalizedDataGrid<TItem>
     {
         base.OnInitialized();
 
-        _checkFirstPage = SharesPageSize && LoadData.HasDelegate;
+        ClaimTabState();
+
+        // A restored grid runs its own first query, and its last page may well be shorter than the page size.
+        _checkFirstPage = SharesPageSize && LoadData.HasDelegate && !_restoring;
 
         if (SharesPageSize && SharedPageSize is { } saved && PageSizeOptions!.Contains(saved))
         {
@@ -206,5 +256,153 @@ public class LocalizedDataGrid<TItem>
         this.PageAriaLabelFormat = L["DataGrid:Pager.PageAriaLabelFormat"];
         this.PagingSummaryFormat = L["DataGrid:Pager.PagingSummaryFormat"];
         this.FirstPageAriaLabel = L["DataGrid:Pager.FirstPageAriaLabel"];
+    }
+
+    public override async Task Reload()
+    {
+        // Also swallows the FirstPage(true) pages call on their first render.
+        if (_restoring)
+        {
+            return;
+        }
+
+        await base.Reload();
+        NotifyTabPage();
+    }
+
+    public override bool SetColumnFilterValueFromSettings(
+        RadzenDataGridColumn<TItem> gridColumn, DataGridColumnSettings columnSettings, bool isFirst)
+    {
+        if (_restoring)
+        {
+            if (isFirst)
+            {
+                columnSettings.FilterValue = ReadFilterValue(columnSettings.FilterValue, gridColumn.FilterPropertyType);
+            }
+            else
+            {
+                columnSettings.SecondFilterValue = ReadFilterValue(columnSettings.SecondFilterValue, gridColumn.FilterPropertyType);
+            }
+        }
+
+        return base.SetColumnFilterValueFromSettings(gridColumn, columnSettings, isFirst);
+    }
+
+    public override void Dispose()
+    {
+        _disposed = true;
+        base.Dispose();
+    }
+
+    private void ClaimTabState()
+    {
+        var key = TabStateKey ?? typeof(TItem).Name;
+        if (TabPage is null || key.Length == 0 || _handlesOwnSettings)
+        {
+            return;
+        }
+
+        // Also while tab pages are off: they can be turned on with this page open.
+        _claimedKey = key;
+        _snapshot = TabPage.ClaimGrid(key, CaptureTabState);
+        _restoring = _snapshot is not null;
+    }
+
+    /// <summary>Null keeps the previous snapshot: nothing to capture yet, or the columns are already gone.</summary>
+    private string? CaptureTabState()
+    {
+        if (_restoring || _disposed || !SettingsChanged.HasDelegate)
+        {
+            return null;
+        }
+
+        _capturing = true;
+        try
+        {
+            SaveSettings();
+        }
+        finally
+        {
+            _capturing = false;
+        }
+
+        return TabPageGridSnapshot.Serialize(Settings!);
+    }
+
+    private void NotifyTabPage()
+    {
+        if (_claimedKey is not null && !_restoring && !_capturing)
+        {
+            TabPage!.NotifyGridChanged();
+        }
+    }
+
+    private async Task RestoreAsync()
+    {
+        SaveSettings();
+        var initial = Settings!;
+        initial.PageSize = null;
+
+        try
+        {
+            var snapshot = TabPageGridSnapshot.Deserialize(_snapshot!);
+            // Clear the initial sorting first, or it would stay in front of the restored one.
+            await ApplySettingsAsync(new TabPageGridSnapshot().ToSettings(initial, PageSize));
+            await ApplySettingsAsync(snapshot.ToSettings(initial, PageSize));
+            await QueryRestoredAsync();
+        }
+        catch (Exception ex) when (!_disposed)
+        {
+            Logger.LogWarning(ex, "Failed to restore the grid {Key}.", _claimedKey);
+            TabPage!.DiscardGridSnapshot(_claimedKey!);
+            // Not Reset(): it also drops the SortOrder set by the page, which then queries once more.
+            await ApplySettingsAsync(initial);
+            await QueryRestoredAsync();
+        }
+    }
+
+    /// <summary>Only applies them: <see cref="Reload"/> does nothing while restoring.</summary>
+    private Task ApplySettingsAsync(DataGridSettings settings)
+    {
+        _restoring = true;
+        Settings = settings;
+        return ReloadSettings(true);
+    }
+
+    private async Task QueryRestoredAsync()
+    {
+        _restoring = false;
+        // Radzen computes it with the PageSize parameter, not with the picked size.
+        skip = CurrentPage * PageSize;
+        await Reload();
+
+        // Lets the page pass the new Count first: its render can still be queued here.
+        await Task.Yield();
+
+        // Radzen leaves a page that no longer exists, unless there is no data at all.
+        if (!_disposed && Count == 0 && CurrentPage > 0)
+        {
+            skip = 0;
+            CurrentPage = 0;
+            // Not saved right away: the query may just have failed, and a browser refresh can still get the page back.
+            CalculatePager();
+        }
+    }
+
+    /// <summary>Radzen cannot read a list for a single-valued column, nor every type.</summary>
+    private static object? ReadFilterValue(object? value, Type? type)
+    {
+        if (value is not JsonElement json || type is null)
+        {
+            return value;
+        }
+
+        var isListType = type != typeof(string) && typeof(IEnumerable).IsAssignableFrom(type);
+        if (json.ValueKind == JsonValueKind.Array)
+        {
+            return json.Deserialize(isListType ? type : typeof(List<>).MakeGenericType(type));
+        }
+
+        return isListType ? value : json.Deserialize(type);
     }
 }

@@ -1,5 +1,6 @@
 using Abp.RadzenUI.Components.Shared;
 using Abp.RadzenUI.Features.Export;
+using Abp.RadzenUI.Features.TabPages;
 using Abp.RadzenUI.Localization;
 using Abp.RadzenUI.Models;
 using Abp.RadzenUI.Infrastructure.Services;
@@ -153,6 +154,9 @@ public abstract class AbpCrudPageBase<
     [Inject]
     protected IDataExportManager ExportManager { get; set; } = default!;
 
+    [CascadingParameter]
+    protected TabPageContext? TabPage { get; set; }
+
     protected RadzenDataGrid<TListViewModel> _grid = default!;
     protected IReadOnlyList<TListViewModel> _entities = [];
     protected int _totalCount;
@@ -191,11 +195,28 @@ public abstract class AbpCrudPageBase<
         EditingEntity = new TUpdateViewModel();
     }
 
+    /// <summary>Must match the <c>TabStateKey</c> of the list's <see cref="LocalizedDataGrid{TItem}"/>, whose default is the same type name.</summary>
+    protected virtual string TabStateKey => typeof(TListViewModel).Name;
+
+    /// <summary>When the tab page restores the list, the grid runs the first query, so <see cref="_entities"/> may still be empty afterwards.</summary>
     protected override async Task OnInitializedAsync()
     {
         // Before the await: the first render happens there.
         InitializePageSizePreference();
         await TrySetPermissionsAsync();
+
+        if (TabPage?.HasGridSnapshot(TabStateKey) == true)
+        {
+            // Without any await so far, the grid is only created by the first render that happens here.
+            await Task.Yield();
+        }
+
+        // Only when a grid took the snapshot: otherwise nothing else would query.
+        if (TabPage?.TakeGridRestored(TabStateKey) == true)
+        {
+            return;
+        }
+
         await LoadDataAsync(new LoadDataArgs { Top = _defaultPageSize });
     }
 
