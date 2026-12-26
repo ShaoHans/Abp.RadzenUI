@@ -39,7 +39,10 @@
     "Permission:Ou.Default": "Gestion des unités organisationnelles",
     "Permission:Ou.ManageTree": "Gestion de l'arbre organisationnel",
     "Permission:Ou.ManageUsers": "Gestion des utilisateurs",
-    "Permission:Ou.ManageRoles": "Gestion des rôles"
+    "Permission:Ou.ManageRoles": "Gestion des rôles",
+    "TabPages:Enable": "Activer les onglets de pages",
+    "TabPages:Close": "Fermer l’onglet",
+    "TabPages:Label": "Pages ouvertes"
   }
 }
 

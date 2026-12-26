@@ -39,7 +39,10 @@
     "Permission:Ou.Default": "Upravljanje organizacijskih enot",
     "Permission:Ou.ManageTree": "Upravljanje organizacijskega drevesa",
     "Permission:Ou.ManageUsers": "Upravljanje uporabnikov",
-    "Permission:Ou.ManageRoles": "Upravljanje vlog"
+    "Permission:Ou.ManageRoles": "Upravljanje vlog",
+    "TabPages:Enable": "Omogoči zavihke strani",
+    "TabPages:Close": "Zapri zavihek",
+    "TabPages:Label": "Odprte strani"
   }
 }
 

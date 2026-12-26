@@ -23,14 +23,17 @@
             </AuthorizeRouteView>
         </Found>
         <NotFound>
-            <LayoutView Layout="typeof(MainLayout)">
-                <RadzenText TextStyle="TextStyle.DisplayH1" TagName="TagName.H1" class="rz-my-12">
-                    Page not found
-                </RadzenText>
-                <RadzenText TextStyle="TextStyle.DisplayH5" class="rz-my-12">
-                    Sorry, but there's nothing here!
-                </RadzenText>
-            </LayoutView>
+            @* Tells MainLayout that this content is not a page, so it gets no tab. *@
+            <CascadingValue Name="@MainLayout.NotFoundCascadingName" Value="true" IsFixed="true">
+                <LayoutView Layout="typeof(MainLayout)">
+                    <RadzenText TextStyle="TextStyle.DisplayH1" TagName="TagName.H1" class="rz-my-12">
+                        Page not found
+                    </RadzenText>
+                    <RadzenText TextStyle="TextStyle.DisplayH5" class="rz-my-12">
+                        Sorry, but there's nothing here!
+                    </RadzenText>
+                </LayoutView>
+            </CascadingValue>
         </NotFound>
     </Router>
 </CascadingAuthenticationState>

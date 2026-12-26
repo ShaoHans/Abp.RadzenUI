@@ -1,30 +1,46 @@
 ﻿@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.Extensions.Localization
+@using Abp.RadzenUI.Features.TabPages
+@using System.Security.Principal
+@using Volo.Abp.UI.Navigation
 @inject IJSRuntime JSRuntime
 @inject IStringLocalizer<Abp.RadzenUI.Localization.AbpRadzenUIResource> TL
 @inject Abp.RadzenUI.UIPlaceHolders.IUIPlaceHolderResolver UIPlaceHolderResolver
+@inject IMenuManager MenuManager
+@inject NavigationManager NavigationManager
+@inject TabPageManager TabPages
+@inject TabPagePreferenceService TabPagePreference
 @using Radzen.Blazor
 @inherits LayoutComponentBase
+@implements IDisposable
 
 @if (rendered)
 {
     <RadzenComponents />
     <RadzenMediaQuery Query="(max-width: 768px)" Change="HandleMobileLayoutChange" />
 
-    <RadzenLayout class="@(menuCollapsed ? "app-layout-shell app-layout-shell--rail" : "app-layout-shell")" Style="grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'rz-header rz-header rz-header' 'rz-sidebar rz-body rz-config-sidebar'">
+    <RadzenLayout class="@ShellCssClass" Style="grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'rz-header rz-header rz-header' 'rz-sidebar rz-body rz-config-sidebar'">
         <Header MenuToggle="ToggleMenu"
             ThemeToggle="ToggleTheme"
             MessageToggle="ToggleMessages"
             MessagePanelOpen="messageSidebarExpanded" />
         <RadzenBody>
             <ChildContent>
+                @if (tabsVisible)
+                {
+                    <TabPageBar OnClose="CloseTab" />
+                }
                 <RadzenContentContainer Name="main" class="app-layout-main">
                     <RadzenRow Gap="1rem" class="app-layout-content">
                         <RadzenColumn Size="12">
                             <RadzenRow class="app-layout-frame">
                                 <RadzenColumn Size="12">
                                     <CustomErrorBoundary @ref="errorBoundary">
-                                        @Body
+                                        @* A new key rebuilds the page; it only changes while tab pages are enabled. *@
+                                        <CascadingValue @key="TabPages.PageKey" Value="TabPages.Context" IsFixed="true">
+                                            @Body
+                                        </CascadingValue>
                                     </CustomErrorBoundary>
                                 </RadzenColumn>
                             </RadzenRow>
@@ -34,7 +50,7 @@
             </ChildContent>
         </RadzenBody>
         <MenuSiderbar @bind-SidebarExpanded="menuSidebarExpanded" Collapsed="menuCollapsed" />
-        <ThemeSiderbar @bind-SidebarExpanded="themeSidebarExpanded" />
+        <ThemeSiderbar @bind-SidebarExpanded="themeSidebarExpanded" TabPagesEnabled="tabPagesPreferred" TabPagesEnabledChanged="SetTabPagesEnabledAsync" />
         <MessageSidebar @bind-SidebarExpanded="messageSidebarExpanded" />
         @if (isMobile && (menuSidebarExpanded || themeSidebarExpanded || messageSidebarExpanded))
         {
@@ -76,6 +92,15 @@ else
 }
 
 @code {
+    internal const string NotFoundCascadingName = "AbpRadzenUI.IsNotFound";
+
+    /// <summary>Set by Routes.razor around its NotFound content.</summary>
+    [CascadingParameter(Name = NotFoundCascadingName)]
+    public bool IsNotFound { get; set; }
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthenticationState { get; set; }
+
     bool menuSidebarExpanded = true;
     bool menuCollapsed = false;
     bool themeSidebarExpanded = false;
@@ -86,9 +111,23 @@ else
     Abp.RadzenUI.LoginPageSettings _loginPage = new();
     Abp.RadzenUI.TitleBarSettings _titleBar = new();
     ErrorBoundary? errorBoundary;
+    TabPageNavigator tabNavigator = default!;
+    bool tabPagesPreferred;
+    bool tabsVisible;
+    bool disposed;
+
+    string ShellCssClass => "app-layout-shell"
+        + (menuCollapsed ? " app-layout-shell--rail" : null)
+        + (tabsVisible ? " app-layout-shell--tabs" : null);
 
     protected override void OnInitialized()
     {
+        // Read here because the cookie may no longer be reachable after an await.
+        tabPagesPreferred = TabPagePreference.IsEnabled;
+        tabNavigator = new TabPageNavigator(NavigationManager, TabPages);
+        TabPages.ForgetCurrentPage();
+        TabPages.Changed += HandleTabPagesChanged;
+
         System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo("en-US");
     }
 
@@ -118,6 +157,7 @@ else
                 themeSidebarExpanded = false;
             }
 
+            await InitializeTabPagesAsync();
             rendered = true;
             StateHasChanged();
         }
@@ -125,7 +165,81 @@ else
 
     protected override void OnParametersSet()
     {
+        // Must run before the new page initializes; LocationChanged would be too late.
+        tabNavigator.Activate(IsNotFound);
         errorBoundary?.Recover();
+    }
+
+    /// <summary>The page is not rendered until this completes, so it can restore its state synchronously.</summary>
+    private async Task InitializeTabPagesAsync()
+    {
+        var identity = AuthenticationState is null ? null : (await AuthenticationState).User.Identity;
+
+        if (tabPagesPreferred)
+        {
+            await LoadTabTitlesAsync();
+        }
+
+        // Redirected to the login page meanwhile: LoginLayout has cleared the tabs.
+        if (disposed)
+        {
+            return;
+        }
+
+        await TabPages.InitializeAsync($"{identity?.FindTenantId()}:{identity?.FindUserId()}", tabPagesPreferred, isMobile);
+    }
+
+    private async Task LoadTabTitlesAsync()
+    {
+        var menu = await MenuManager.GetMainMenuAsync();
+        TabPages.SetMenu(TabPageMenu.GetTitles(menu, NavigationManager.BaseUri));
+    }
+
+    private async Task SetTabPagesEnabledAsync(bool enabled)
+    {
+        tabPagesPreferred = enabled;
+        await TabPagePreference.SetEnabledAsync(enabled);
+
+        if (enabled)
+        {
+            await LoadTabTitlesAsync();
+        }
+
+        if (!disposed)
+        {
+            // Not "enabled": the switch may have been flipped again while waiting.
+            await TabPages.SetEnabledAsync(tabPagesPreferred);
+        }
+    }
+
+    private void HandleTabPagesChanged()
+    {
+        var visible = TabPages.IsEnabled && !TabPages.IsSuspended;
+        if (visible == tabsVisible)
+        {
+            return;
+        }
+
+        tabsVisible = visible;
+        if (visible)
+        {
+            tabNavigator.Start();
+        }
+        else
+        {
+            tabNavigator.Stop();
+        }
+
+        StateHasChanged();
+    }
+
+    private void CloseTab(TabPage tab) => tabNavigator.Close(tab);
+
+    public void Dispose()
+    {
+        disposed = true;
+        TabPages.Changed -= HandleTabPagesChanged;
+        tabNavigator?.Dispose();
     }
 
     private void ToggleMenu()
@@ -164,6 +278,8 @@ else
 
     private void HandleMobileLayoutChange(bool matches)
     {
+        TabPages.SetSuspended(matches);
+
         if (!hasViewportState)
         {
             hasViewportState = true;

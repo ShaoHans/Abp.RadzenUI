@@ -39,7 +39,10 @@
     "Permission:Ou.Default": "إدارة الوحدات التنظيمية",
     "Permission:Ou.ManageTree": "إدارة شجرة التنظيم",
     "Permission:Ou.ManageUsers": "إدارة المستخدمين",
-    "Permission:Ou.ManageRoles": "إدارة الأدوار"
+    "Permission:Ou.ManageRoles": "إدارة الأدوار",
+    "TabPages:Enable": "تفعيل علامات تبويب الصفحات",
+    "TabPages:Close": "إغلاق علامة التبويب",
+    "TabPages:Label": "الصفحات المفتوحة"
   }
 }
 

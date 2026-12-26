@@ -1,0 +1,73 @@
+@using Abp.RadzenUI.Features.TabPages
+@using Microsoft.Extensions.Localization
+@implements IDisposable
+@inject IJSRuntime JSRuntime
+@inject IStringLocalizer<AbpRadzenUIResource> L
+@inject TabPageManager TabPages
+
+<nav class="app-tabs" aria-label="@L["TabPages:Label"]">
+    <ul class="app-tabs__list">
+        @foreach (var tab in TabPages.Tabs)
+        {
+            var isActive = tab == TabPages.Active;
+            <li @key="tab" @ref="_elements[tab]" class="@(isActive ? "app-tab app-tab--active" : "app-tab")">
+                @* Navigating to the current page can rebuild it, which would lose its state. *@
+                <a class="app-tab__link" href="@tab.Url" title="@tab.Title" aria-current="@(isActive ? "page" : null)" @onclick:preventDefault="isActive">
+                    <span class="app-tab__title">@tab.Title</span>
+                </a>
+                @if (TabPages.CanClose(tab))
+                {
+                    <button type="button" class="app-tab__close" title="@L["TabPages:Close"]" aria-label="@($"{L["TabPages:Close"]}: {tab.Title}")" @onclick="() => OnClose.InvokeAsync(tab)">
+                        <RadzenIcon Icon="close" aria-hidden="true" />
+                    </button>
+                }
+            </li>
+        }
+    </ul>
+</nav>
+
+@code {
+    [Parameter] public EventCallback<TabPage> OnClose { get; set; }
+
+    private readonly Dictionary<TabPage, ElementReference> _elements = [];
+    private TabPage? _scrolledTo;
+
+    protected override void OnInitialized()
+    {
+        TabPages.Changed += StateHasChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        foreach (var closed in _elements.Keys.Except(TabPages.Tabs).ToList())
+        {
+            _elements.Remove(closed);
+        }
+
+        var active = TabPages.Active;
+        if (active == _scrolledTo)
+        {
+            return;
+        }
+
+        _scrolledTo = active;
+        if (active is null || !_elements.TryGetValue(active, out var element))
+        {
+            return;
+        }
+
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("abpRadzenTabPages.scrollIntoView", element);
+        }
+        catch (Exception ex) when (ex is JSDisconnectedException or OperationCanceledException)
+        {
+            // 浏览器已经不在，无需滚动。
+        }
+    }
+
+    public void Dispose()
+    {
+        TabPages.Changed -= StateHasChanged;
+    }
+}

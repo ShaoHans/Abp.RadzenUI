@@ -39,7 +39,10 @@
     "Permission:Ou.Default": "Verwaltung der Organisationseinheiten",
     "Permission:Ou.ManageTree": "Verwaltung der Organisationsstruktur",
     "Permission:Ou.ManageUsers": "Verwaltung der Benutzer",
-    "Permission:Ou.ManageRoles": "Verwaltung der Rollen"
+    "Permission:Ou.ManageRoles": "Verwaltung der Rollen",
+    "TabPages:Enable": "Seitenregisterkarten aktivieren",
+    "TabPages:Close": "Registerkarte schließen",
+    "TabPages:Label": "Geöffnete Seiten"
   }
 }
 

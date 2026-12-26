@@ -39,7 +39,10 @@
     "Permission:Ou.Default": "संगठन इकाई प्रबंधन",
     "Permission:Ou.ManageTree": "संगठन संरचना प्रबंधन",
     "Permission:Ou.ManageUsers": "उपयोगकर्ता प्रबंधन",
-    "Permission:Ou.ManageRoles": "भूमिका प्रबंधन"
+    "Permission:Ou.ManageRoles": "भूमिका प्रबंधन",
+    "TabPages:Enable": "टैब पेज सक्षम करें",
+    "TabPages:Close": "टैब बंद करें",
+    "TabPages:Label": "खुले हुए पेज"
   }
 }
 

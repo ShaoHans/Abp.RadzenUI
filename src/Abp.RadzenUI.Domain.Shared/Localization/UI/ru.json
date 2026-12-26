@@ -39,7 +39,10 @@
     "Permission:Ou.Default": "Управление организационными единицами",
     "Permission:Ou.ManageTree": "Управление организационной структурой",
     "Permission:Ou.ManageUsers": "Управление пользователями",
-    "Permission:Ou.ManageRoles": "Управление ролями"
+    "Permission:Ou.ManageRoles": "Управление ролями",
+    "TabPages:Enable": "Включить вкладки страниц",
+    "TabPages:Close": "Закрыть вкладку",
+    "TabPages:Label": "Открытые страницы"
   }
 }
 

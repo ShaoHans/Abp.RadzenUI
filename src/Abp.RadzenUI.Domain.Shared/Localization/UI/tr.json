@@ -39,7 +39,10 @@
     "Permission:Ou.Default": "Organizasyon birimi yönetimi",
     "Permission:Ou.ManageTree": "Organizasyon ağacını yönetme",
     "Permission:Ou.ManageUsers": "Kullanıcıları yönetme",
-    "Permission:Ou.ManageRoles": "Rolleri yönetme"
+    "Permission:Ou.ManageRoles": "Rolleri yönetme",
+    "TabPages:Enable": "Sayfa sekmelerini etkinleştir",
+    "TabPages:Close": "Sekmeyi kapat",
+    "TabPages:Label": "Açık sayfalar"
   }
 }
 

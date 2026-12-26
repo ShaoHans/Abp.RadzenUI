@@ -39,7 +39,10 @@
     "Permission:Ou.Default": "Upravljanje organizacijskim jedinicama",
     "Permission:Ou.ManageTree": "Upravljanje organizacijskim stablom",
     "Permission:Ou.ManageUsers": "Upravljanje korisnicima",
-    "Permission:Ou.ManageRoles": "Upravljanje ulogama"
+    "Permission:Ou.ManageRoles": "Upravljanje ulogama",
+    "TabPages:Enable": "Omogući kartice stranica",
+    "TabPages:Close": "Zatvori karticu",
+    "TabPages:Label": "Otvorene stranice"
   }
 }
 

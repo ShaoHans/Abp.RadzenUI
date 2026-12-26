@@ -39,7 +39,10 @@
     "Permission:Ou.Default": "Zarządzanie jednostkami organizacyjnymi",
     "Permission:Ou.ManageTree": "Zarządzanie drzewem organizacyjnym",
     "Permission:Ou.ManageUsers": "Zarządzanie użytkownikami",
-    "Permission:Ou.ManageRoles": "Zarządzanie rolami"
+    "Permission:Ou.ManageRoles": "Zarządzanie rolami",
+    "TabPages:Enable": "Włącz karty stron",
+    "TabPages:Close": "Zamknij kartę",
+    "TabPages:Label": "Otwarte strony"
   }
 }
 

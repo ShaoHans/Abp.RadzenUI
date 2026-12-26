@@ -39,7 +39,10 @@
     "Permission:Ou.Default": "مدیریت واحدهای سازمانی",
     "Permission:Ou.ManageTree": "مدیریت درخت سازمانی",
     "Permission:Ou.ManageUsers": "مدیریت کاربران",
-    "Permission:Ou.ManageRoles": "مدیریت نقش‌ها"
+    "Permission:Ou.ManageRoles": "مدیریت نقش‌ها",
+    "TabPages:Enable": "فعال‌سازی زبانه‌های صفحه",
+    "TabPages:Close": "بستن زبانه",
+    "TabPages:Label": "صفحه‌های باز"
   }
 }
 

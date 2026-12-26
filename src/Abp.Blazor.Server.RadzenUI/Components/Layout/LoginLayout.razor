@@ -1,13 +1,19 @@
 ﻿@inherits LayoutComponentBase
 @using Abp.RadzenUI.Components.Layout
+@using Abp.RadzenUI.Features.TabPages
 @using Abp.RadzenUI.UIPlaceHolders
 @using Microsoft.Extensions.Localization
+@using Microsoft.Extensions.Logging
+@using Microsoft.JSInterop
 @using Microsoft.Extensions.Options
 @using Volo.Abp.Account.Localization
 @using Volo.Abp.AspNetCore.Components
 @using Volo.Abp.MultiTenancy
 @using Volo.Abp.AspNetCore.MultiTenancy
 @inject DialogService DialogService
+@inject TabPageManager TabPages
+@inject ITabPageStorage TabPageStorage
+@inject ILogger<LoginLayout> Logger
 @inject IStringLocalizer<AbpRadzenUIResource> TL
 @inject IOptions<AbpMultiTenancyOptions> MultiTenancyOptions
 @inject ITenantResolveResultAccessor TenantResolveResultAccessor
@@ -119,6 +125,27 @@
     {
         _loginPage = await UIPlaceHolderResolver.GetLoginPageSettingsAsync();
         _titleBar = await UIPlaceHolderResolver.GetTitleBarSettingsAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        // The tabs of the previous user must not survive the login page. An owner of its own clears
+        // the memory of this circuit and makes a later MainLayout initialize again.
+        await TabPages.InitializeAsync(string.Empty, enabled: false, suspended: false);
+        try
+        {
+            await TabPageStorage.ClearAsync();
+        }
+        catch (JSException ex)
+        {
+            // Script not loaded or storage blocked: signing in must still work.
+            Logger.LogWarning(ex, "Failed to clear the tab pages.");
+        }
     }
 
     async Task OpenTenantSwitchDialog()

@@ -1,5 +1,7 @@
 ﻿@using Microsoft.AspNetCore.Http
+@using Microsoft.Extensions.Localization
 @using Microsoft.Extensions.Options
+@inject IStringLocalizer<AbpRadzenUIResource> L
 @inject ThemeService ThemeService
 @inject TooltipService TooltipService
 @inject QueryStringThemeService QueryStringThemeService
@@ -28,6 +30,10 @@
                 <RadzenButton Icon="info" Variant="Variant.Text" ButtonStyle="ButtonStyle.Base" Size="ButtonSize.ExtraSmall" @ref="rtlInfo" Click="@(args => RtlTooltip(rtlInfo.Element, new TooltipOptions(){ Position = TooltipPosition.Left, Duration = null, Style = "background: var(--rz-base-900); color: var(--rz-base-100)" }))" />
             </RadzenStack>
             <RadzenSwitch Value="@(ThemeService.RightToLeft == true)" Name="RTL" Change="@(ThemeService.SetRightToLeft)" />
+        </RadzenStack>
+        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.SpaceBetween" Gap="0.5rem" class="rz-mt-5">
+            <RadzenLabel Text="@L["TabPages:Enable"]" Component="TabPages" />
+            <RadzenSwitch Value="@TabPagesEnabled" Name="TabPages" Change="@((bool enabled) => TabPagesEnabledChanged.InvokeAsync(enabled))" />
         </RadzenStack>
 
         @if(RadzenUIOptions.Value.Theme.EnablePremiumTheme)
@@ -182,6 +188,10 @@
     public bool SidebarExpanded { get; set; }
     [Parameter]
     public EventCallback<bool> SidebarExpandedChanged { get; set; }
+    [Parameter]
+    public bool TabPagesEnabled { get; set; }
+    [Parameter]
+    public EventCallback<bool> TabPagesEnabledChanged { get; set; }
 
     void ChangeTheme(object value)
     {

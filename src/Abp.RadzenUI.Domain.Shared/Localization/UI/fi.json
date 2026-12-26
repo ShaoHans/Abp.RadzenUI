@@ -39,7 +39,10 @@
     "Permission:Ou.Default": "Organisaatioyksiköiden hallinta",
     "Permission:Ou.ManageTree": "Organisaatiopuun hallinta",
     "Permission:Ou.ManageUsers": "Käyttäjien hallinta",
-    "Permission:Ou.ManageRoles": "Roolien hallinta"
+    "Permission:Ou.ManageRoles": "Roolien hallinta",
+    "TabPages:Enable": "Ota sivuvälilehdet käyttöön",
+    "TabPages:Close": "Sulje välilehti",
+    "TabPages:Label": "Avoimet sivut"
   }
 }
 

@@ -39,7 +39,10 @@
     "Permission:Ou.Default": "Gestionarea unităților organizaționale",
     "Permission:Ou.ManageTree": "Gestionarea arborelui organizațional",
     "Permission:Ou.ManageUsers": "Gestionarea utilizatorilor",
-    "Permission:Ou.ManageRoles": "Gestionarea rolurilor"
+    "Permission:Ou.ManageRoles": "Gestionarea rolurilor",
+    "TabPages:Enable": "Activează filele de pagini",
+    "TabPages:Close": "Închide fila",
+    "TabPages:Label": "Pagini deschise"
   }
 }
 

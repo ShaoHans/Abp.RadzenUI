@@ -389,7 +389,10 @@
     "Setting:Email.PasswordKeepHint": "Leave blank to keep the current password",
     "Setting:Email.DomainHint": "Only for Windows/Exchange NTLM sign-in. Leave blank for ordinary SMTP servers.",
     "Setting:Timezone.Placeholder": "Select a time zone",
-    "Setting:Timezone.Hint": "Dates and times across the system are shown in this time zone."
+    "Setting:Timezone.Hint": "Dates and times across the system are shown in this time zone.",
+    "TabPages:Enable": "Enable tab pages",
+    "TabPages:Close": "Close tab",
+    "TabPages:Label": "Open pages"
   }
 }
 

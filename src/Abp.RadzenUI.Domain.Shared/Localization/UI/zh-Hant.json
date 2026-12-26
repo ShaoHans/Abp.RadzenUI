@@ -70,7 +70,10 @@
     "Btn:Export": "匯出",
     "Export:Exporting": "正在匯出...",
     "Export:Success": "匯出成功",
-    "Export:NoData": "沒有可匯出的資料"
+    "Export:NoData": "沒有可匯出的資料",
+    "TabPages:Enable": "啟用分頁標籤",
+    "TabPages:Close": "關閉分頁",
+    "TabPages:Label": "已開啟的頁面"
   }
 }
 

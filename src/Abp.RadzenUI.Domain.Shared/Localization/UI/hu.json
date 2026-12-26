@@ -39,7 +39,10 @@
     "Permission:Ou.Default": "Szervezeti egységek kezelése",
     "Permission:Ou.ManageTree": "Szervezeti fa kezelése",
     "Permission:Ou.ManageUsers": "Felhasználók kezelése",
-    "Permission:Ou.ManageRoles": "Szerepek kezelése"
+    "Permission:Ou.ManageRoles": "Szerepek kezelése",
+    "TabPages:Enable": "Oldallapok engedélyezése",
+    "TabPages:Close": "Lap bezárása",
+    "TabPages:Label": "Megnyitott oldalak"
   }
 }
 

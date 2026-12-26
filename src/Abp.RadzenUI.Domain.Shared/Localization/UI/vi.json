@@ -39,7 +39,10 @@
     "Permission:Ou.Default": "Quản lý đơn vị tổ chức",
     "Permission:Ou.ManageTree": "Quản lý cây tổ chức",
     "Permission:Ou.ManageUsers": "Quản lý người dùng",
-    "Permission:Ou.ManageRoles": "Quản lý vai trò"
+    "Permission:Ou.ManageRoles": "Quản lý vai trò",
+    "TabPages:Enable": "Bật thẻ trang",
+    "TabPages:Close": "Đóng thẻ",
+    "TabPages:Label": "Các trang đang mở"
   }
 }
 

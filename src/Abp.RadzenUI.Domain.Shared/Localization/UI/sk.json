@@ -39,7 +39,10 @@
     "Permission:Ou.Default": "Správa organizačných jednotiek",
     "Permission:Ou.ManageTree": "Správa organizačnej štruktúry",
     "Permission:Ou.ManageUsers": "Správa používateľov",
-    "Permission:Ou.ManageRoles": "Správa rolí"
+    "Permission:Ou.ManageRoles": "Správa rolí",
+    "TabPages:Enable": "Povoliť karty stránok",
+    "TabPages:Close": "Zavrieť kartu",
+    "TabPages:Label": "Otvorené stránky"
   }
 }
 

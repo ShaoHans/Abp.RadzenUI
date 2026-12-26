@@ -39,7 +39,10 @@
     "Permission:Ou.Default": "Organization unit management",
     "Permission:Ou.ManageTree": "Managing organization tree",
     "Permission:Ou.ManageUsers": "Managing users",
-    "Permission:Ou.ManageRoles": "Managing roles"
+    "Permission:Ou.ManageRoles": "Managing roles",
+    "TabPages:Enable": "Enable tab pages",
+    "TabPages:Close": "Close tab",
+    "TabPages:Label": "Open pages"
   }
 }
 

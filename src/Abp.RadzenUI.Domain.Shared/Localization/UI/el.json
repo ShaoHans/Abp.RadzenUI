@@ -39,7 +39,10 @@
     "Permission:Ou.Default": "Διαχείριση οργανωτικών μονάδων",
     "Permission:Ou.ManageTree": "Διαχείριση οργανωτικής δομής",
     "Permission:Ou.ManageUsers": "Διαχείριση χρηστών",
-    "Permission:Ou.ManageRoles": "Διαχείριση ρόλων"
+    "Permission:Ou.ManageRoles": "Διαχείριση ρόλων",
+    "TabPages:Enable": "Ενεργοποίηση καρτελών σελίδων",
+    "TabPages:Close": "Κλείσιμο καρτέλας",
+    "TabPages:Label": "Ανοιχτές σελίδες"
   }
 }
 

@@ -39,7 +39,10 @@
     "Permission:Ou.Default": "Gestión de unidades organizativas",
     "Permission:Ou.ManageTree": "Gestión del árbol organizativo",
     "Permission:Ou.ManageUsers": "Gestión de usuarios",
-    "Permission:Ou.ManageRoles": "Gestión de roles"
+    "Permission:Ou.ManageRoles": "Gestión de roles",
+    "TabPages:Enable": "Activar pestañas de páginas",
+    "TabPages:Close": "Cerrar pestaña",
+    "TabPages:Label": "Páginas abiertas"
   }
 }
 

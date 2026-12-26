@@ -39,7 +39,10 @@
     "Permission:Ou.Default": "Stjórnun stjórnunareininga",
     "Permission:Ou.ManageTree": "Stjórnun skipulagstrés",
     "Permission:Ou.ManageUsers": "Stjórnun notenda",
-    "Permission:Ou.ManageRoles": "Stjórnun hlutverka"
+    "Permission:Ou.ManageRoles": "Stjórnun hlutverka",
+    "TabPages:Enable": "Virkja síðuflipa",
+    "TabPages:Close": "Loka flipa",
+    "TabPages:Label": "Opnar síður"
   }
 }
 

@@ -39,7 +39,10 @@
     "Permission:Ou.Default": "Beheer van organisatie-eenheden",
     "Permission:Ou.ManageTree": "Organisatietree beheren",
     "Permission:Ou.ManageUsers": "Gebruikers beheren",
-    "Permission:Ou.ManageRoles": "Rollen beheren"
+    "Permission:Ou.ManageRoles": "Rollen beheren",
+    "TabPages:Enable": "Paginatabbladen inschakelen",
+    "TabPages:Close": "Tabblad sluiten",
+    "TabPages:Label": "Geopende pagina’s"
   }
 }
 
