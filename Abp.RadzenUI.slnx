@@ -23,6 +23,7 @@
     <File Path="docker-compose.yml" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Abp.RadzenUI.Application.Tests/Abp.RadzenUI.Application.Tests.csproj" />
     <Project Path="tests/Abp.RadzenUI.Domain.Shared.Tests/Abp.RadzenUI.Domain.Shared.Tests.csproj" />
     <Project Path="tests/Abp.RadzenUI.LinkAccounts.Tests/Abp.RadzenUI.LinkAccounts.Tests.csproj" />
     <Project Path="tests/Abp.RadzenUI.HttpApi.Tests/Abp.RadzenUI.HttpApi.Tests.csproj" />

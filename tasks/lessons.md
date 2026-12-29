@@ -61,3 +61,4 @@
 - Radzen 的 `QueryStringThemeService` 会阻止跳转、补上 `theme` / `wcag` / `rtl` 后重跳。自己的跳转处理函数会收到同一次跳转两次；保存地址时要去掉这些参数。
 - 选图标要两套字体都有：高级主题（material3 等）用本项目 `wwwroot/fonts` 里较旧的 Material Symbols，免费主题用 Radzen 包自带的新版。只在免费主题下看过不算，缺的图标会显示成一串文字（2026-12-26 `tab_close_inactive` 显示成 “ACTIVE”）。
 - `history.replaceState(null, …)` 会抹掉 Blazor 存在 `history.state` 里的序号。只要有跳转处理函数（Radzen 的 `QueryStringThemeService` 一直有），浏览器后退就会地址变了而页面不变。要传 `history.state`（2026-12-26 检查 ERP 时发现）。
+- ABP 11.0.0 的 `IdentityUserAppService.UpdateAsync` 先 `SetUserNameAsync`（用户名没变也调）再改邮箱，而每次保存都会校验整个用户，所以库里邮箱为空或格式不对的用户（多为直接导入的）怎么改都报「邮箱 '' 无效」，报的是旧值而不是表单里填的值。已用 `AbpRadzenUIIdentityUserAppService` 先存邮箱再走原逻辑；中途保存会换掉并发戳，要先置空、结束后还原，否则保存失败后在同一弹窗里重试会误报并发冲突。
