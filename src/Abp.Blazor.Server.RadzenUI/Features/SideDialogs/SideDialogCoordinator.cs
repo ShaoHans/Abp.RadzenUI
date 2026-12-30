@@ -7,17 +7,13 @@ public sealed class SideDialogCoordinator<T>
     : IDisposable
     where T : class
 {
-    private readonly DialogService _dialogService;
+    private readonly AbpDialogService _dialogService;
     private readonly SideDialogState<T> _dialogState;
-    private bool _sideOpen;
-    private Type? _openedComponentType;
 
-    public SideDialogCoordinator(DialogService dialogService, SideDialogState<T> dialogState)
+    public SideDialogCoordinator(AbpDialogService dialogService, SideDialogState<T> dialogState)
     {
         _dialogService = dialogService;
         _dialogState = dialogState;
-        _dialogService.OnSideClose += OnSideClosed;
-        _dialogService.OnSideOpen += OnSideOpened;
     }
 
     public async Task OpenIfClosedAsync<TComponent>(
@@ -30,13 +26,11 @@ public sealed class SideDialogCoordinator<T>
     {
         await _dialogState.SetSelectedAsync(value);
 
-        if (!_sideOpen)
-        {
-            await _dialogService.OpenSideAsync<TComponent>(title, parameters, options);
-            return;
-        }
-
-        if (_openedComponentType == typeof(TComponent))
+        // 侧栏是否开着以 AbpDialogService 为准；关闭动画中仍要重开，好让动画结束后显示的是最新这条。
+        // 兜底：没有详情在跟随选中项，说明侧栏实际已不在（无论什么原因），也要重开，避免整页点不动
+        if (_dialogService.SideComponentType == typeof(TComponent)
+            && !_dialogService.IsSideClosing
+            && _dialogState.HasListeners)
         {
             return;
         }
@@ -44,25 +38,8 @@ public sealed class SideDialogCoordinator<T>
         await _dialogService.OpenSideAsync<TComponent>(title, parameters, options);
     }
 
-    private void OnSideOpened(
-        Type componentType,
-        Dictionary<string, object?> parameters,
-        SideDialogOptions options
-    )
-    {
-        _sideOpen = true;
-        _openedComponentType = componentType;
-    }
-
-    private void OnSideClosed(dynamic _)
-    {
-        _sideOpen = false;
-        _openedComponentType = null;
-    }
-
+    // 已不订阅事件，保留以兼容调用方的释放代码
     public void Dispose()
     {
-        _dialogService.OnSideClose -= OnSideClosed;
-        _dialogService.OnSideOpen -= OnSideOpened;
     }
 }

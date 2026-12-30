@@ -122,6 +122,9 @@ public class AbpRadzenUIModule : AbpModule
 
         // Add Radzen.Blazor services
         context.Services.AddRadzenComponents();
+        // 换成修复了侧栏关闭竞争的实现，注入 DialogService 的地方都拿到同一个实例
+        context.Services.Replace(ServiceDescriptor.Scoped<DialogService, AbpDialogService>());
+        context.Services.AddScoped(sp => (AbpDialogService)sp.GetRequiredService<DialogService>());
         context.Services.AddRadzenQueryStringThemeService();
         context.Services.AddCascadingAuthenticationState();
 
